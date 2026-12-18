@@ -9,8 +9,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/fedeclavero/go-anything/internal/migrate"
-	"github.com/fedeclavero/go-anything/skills/go-anything"
+	"github.com/erwin-rs/go-anything/internal/migrate"
+	"github.com/erwin-rs/go-anything/skills/go-anything"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 

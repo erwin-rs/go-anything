@@ -1,39 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://fedeclavero.github.io/go-anything/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://fedeclavero.github.io/go-anything/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://fedeclavero.github.io/go-anything/es/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://fedeclavero.github.io/go-anything/"/>
+    <loc>https://erwin-rs.github.io/go-anything/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://erwin-rs.github.io/go-anything/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://erwin-rs.github.io/go-anything/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://erwin-rs.github.io/go-anything/"/>
   </url>
   <url>
-    <loc>https://fedeclavero.github.io/go-anything/workflow/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://fedeclavero.github.io/go-anything/workflow/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://fedeclavero.github.io/go-anything/es/flujo/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://fedeclavero.github.io/go-anything/workflow/"/>
+    <loc>https://erwin-rs.github.io/go-anything/workflow/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://erwin-rs.github.io/go-anything/workflow/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://erwin-rs.github.io/go-anything/es/flujo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://erwin-rs.github.io/go-anything/workflow/"/>
   </url>
   <url>
-    <loc>https://fedeclavero.github.io/go-anything/verification/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://fedeclavero.github.io/go-anything/verification/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://fedeclavero.github.io/go-anything/es/pruebas/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://fedeclavero.github.io/go-anything/verification/"/>
+    <loc>https://erwin-rs.github.io/go-anything/verification/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://erwin-rs.github.io/go-anything/verification/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://erwin-rs.github.io/go-anything/es/pruebas/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://erwin-rs.github.io/go-anything/verification/"/>
   </url>
   <url>
-    <loc>https://fedeclavero.github.io/go-anything/es/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://fedeclavero.github.io/go-anything/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://fedeclavero.github.io/go-anything/es/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://fedeclavero.github.io/go-anything/"/>
+    <loc>https://erwin-rs.github.io/go-anything/es/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://erwin-rs.github.io/go-anything/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://erwin-rs.github.io/go-anything/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://erwin-rs.github.io/go-anything/"/>
   </url>
   <url>
-    <loc>https://fedeclavero.github.io/go-anything/es/flujo/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://fedeclavero.github.io/go-anything/workflow/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://fedeclavero.github.io/go-anything/es/flujo/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://fedeclavero.github.io/go-anything/workflow/"/>
+    <loc>https://erwin-rs.github.io/go-anything/es/flujo/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://erwin-rs.github.io/go-anything/workflow/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://erwin-rs.github.io/go-anything/es/flujo/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://erwin-rs.github.io/go-anything/workflow/"/>
   </url>
   <url>
-    <loc>https://fedeclavero.github.io/go-anything/es/pruebas/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://fedeclavero.github.io/go-anything/verification/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://fedeclavero.github.io/go-anything/es/pruebas/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://fedeclavero.github.io/go-anything/verification/"/>
+    <loc>https://erwin-rs.github.io/go-anything/es/pruebas/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://erwin-rs.github.io/go-anything/verification/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://erwin-rs.github.io/go-anything/es/pruebas/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://erwin-rs.github.io/go-anything/verification/"/>
   </url>
 </urlset>

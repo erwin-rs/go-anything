@@ -1,4 +1,4 @@
-# Go Anything by fedeclavero
+# Go Anything by erwin-rs
 
 > Go Anything (formerly Anything Go) is an open-source Go migration CLI, workflow skill, and stdio MCP server. The user describes the migration goal, a coding agent inventories the project and builds the port, and the CLI collects and compares local test evidence.
 
@@ -8,17 +8,17 @@ Single-unit migrations can use a migration.json manifest directly. The recorder 
 
 ## Documentation
 
-- [Project home](https://fedeclavero.github.io/go-anything/): Scope, getting started, and frequently asked questions.
-- [Migration workflow](https://fedeclavero.github.io/go-anything/workflow/): Application plans, capture, the gate, and HTTP probes.
-- [Migration skill](https://raw.githubusercontent.com/fedeclavero/go-anything/refs/heads/main/skills/go-anything/SKILL.md): Agent workflow also printed by go-anything skill.
-- [Verification](https://fedeclavero.github.io/go-anything/verification/): Versioned commands, observed results, and test scope.
-- [Español](https://fedeclavero.github.io/go-anything/es/): Guía y documentación en español.
-- [Sitemap](https://fedeclavero.github.io/go-anything/sitemap.xml): List of public documentation pages and language alternatives.
+- [Project home](https://erwin-rs.github.io/go-anything/): Scope, getting started, and frequently asked questions.
+- [Migration workflow](https://erwin-rs.github.io/go-anything/workflow/): Application plans, capture, the gate, and HTTP probes.
+- [Migration skill](https://raw.githubusercontent.com/erwin-rs/go-anything/refs/heads/main/skills/go-anything/SKILL.md): Agent workflow also printed by go-anything skill.
+- [Verification](https://erwin-rs.github.io/go-anything/verification/): Versioned commands, observed results, and test scope.
+- [Español](https://erwin-rs.github.io/go-anything/es/): Guía y documentación en español.
+- [Sitemap](https://erwin-rs.github.io/go-anything/sitemap.xml): List of public documentation pages and language alternatives.
 
 ## Source and releases
 
-- [GitHub repository](https://github.com/fedeclavero/go-anything): Source, license, examples, and issues.
-- [Go Anything v0.3.0](https://github.com/fedeclavero/go-anything/releases/tag/v0.3.0): Application plans and the HTTP probe.
-- [Notes app migration](https://github.com/fedeclavero/go-anything/tree/v0.3.0/examples/notes-app-to-go): API, web UI and integration cases, standalone binary verification, and a deliberate integration failure.
+- [GitHub repository](https://github.com/erwin-rs/go-anything): Source, license, examples, and issues.
+- [Go Anything v0.3.0](https://github.com/erwin-rs/go-anything/releases/tag/v0.3.0): Application plans and the HTTP probe.
+- [Notes app migration](https://github.com/erwin-rs/go-anything/tree/v0.3.0/examples/notes-app-to-go): API, web UI and integration cases, standalone binary verification, and a deliberate integration failure.
 - [Go documentation](https://go.dev/doc/): Official language and toolchain guidance.
 - [Context7 installation](https://context7.com/docs/installation): Optional version-specific docs for coding agents.

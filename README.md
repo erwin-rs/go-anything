@@ -4,14 +4,14 @@
 
 Go Anything, formerly Anything Go, is an open-source CLI, MCP server, and coding agent skill for migrating code to Go. Give a coding agent a project to rewrite in Go, from one function to a complete website or service. The agent inventories, implements, and tests the port. Go Anything collects the evidence, tracks unfinished units, and checks the replacement against the original on the same cases.
 
-[Project site](https://fedeclavero.github.io/go-anything/) · [Migration workflow](https://fedeclavero.github.io/go-anything/workflow/) · [Reproducible tests](https://fedeclavero.github.io/go-anything/verification/) · [Español](https://fedeclavero.github.io/go-anything/es/)
+[Project site](https://erwin-rs.github.io/go-anything/) · [Migration workflow](https://erwin-rs.github.io/go-anything/workflow/) · [Reproducible tests](https://erwin-rs.github.io/go-anything/verification/) · [Español](https://erwin-rs.github.io/go-anything/es/)
 
 ## Use with an agent
 
 Install a Go toolchain that meets the minimum in [go.mod](go.mod), then install the CLI. Put your Go binary directory (`GOBIN` or, when unset, `GOPATH/bin`) on `PATH`. [Go installation guide](https://go.dev/doc/install)
 
 ```sh
-go install github.com/fedeclavero/go-anything/cmd/go-anything@v0.3.0
+go install github.com/erwin-rs/go-anything/cmd/go-anything@v0.3.0
 go-anything --version
 ```
 
@@ -80,7 +80,7 @@ A passing gate covers the cases and observations you recorded. Include contract-
 
 ## Run the checked examples
 
-Clone [the repository](https://github.com/fedeclavero/go-anything) and run these scripts from its root. Both examples use temporary directories and fail if the gate accepts an intentionally divergent build.
+Clone [the repository](https://github.com/erwin-rs/go-anything) and run these scripts from its root. Both examples use temporary directories and fail if the gate accepts an intentionally divergent build.
 
 | Example | Run | Checks |
 | --- | --- | --- |

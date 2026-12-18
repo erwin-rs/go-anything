@@ -7,12 +7,12 @@
   <title>Cómo migrar una aplicación a Go | Go Anything</title>
   <meta name="description" content="Armá un plan para migrar a Go con tu agente. Capturá el original, implementá cada unidad y verificá la aplicación completa con pruebas de integración.">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <link rel="canonical" href="https://fedeclavero.github.io/go-anything/es/flujo/">
-  <link rel="alternate" hreflang="en" href="https://fedeclavero.github.io/go-anything/workflow/">
-  <link rel="alternate" hreflang="es" href="https://fedeclavero.github.io/go-anything/es/flujo/">
-  <link rel="alternate" hreflang="x-default" href="https://fedeclavero.github.io/go-anything/workflow/">
+  <link rel="canonical" href="https://erwin-rs.github.io/go-anything/es/flujo/">
+  <link rel="alternate" hreflang="en" href="https://erwin-rs.github.io/go-anything/workflow/">
+  <link rel="alternate" hreflang="es" href="https://erwin-rs.github.io/go-anything/es/flujo/">
+  <link rel="alternate" hreflang="x-default" href="https://erwin-rs.github.io/go-anything/workflow/">
   <link rel="icon" href="/go-anything/assets/favicon.svg" type="image/svg+xml">
-  <link rel="sitemap" href="https://fedeclavero.github.io/go-anything/sitemap.xml" type="application/xml">
+  <link rel="sitemap" href="https://erwin-rs.github.io/go-anything/sitemap.xml" type="application/xml">
   <link rel="stylesheet" href="/go-anything/assets/site.css">
   <meta property="og:site_name" content="Go Anything">
   <meta property="og:type" content="website">
@@ -20,13 +20,13 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="Cómo migrar una aplicación a Go | Go Anything">
   <meta property="og:description" content="Armá un plan para migrar a Go con tu agente. Capturá el original, implementá cada unidad y verificá la aplicación completa con pruebas de integración.">
-  <meta property="og:url" content="https://fedeclavero.github.io/go-anything/es/flujo/">
-  <meta property="og:image" content="https://fedeclavero.github.io/go-anything/assets/social-cover.jpg">
+  <meta property="og:url" content="https://erwin-rs.github.io/go-anything/es/flujo/">
+  <meta property="og:image" content="https://erwin-rs.github.io/go-anything/assets/social-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="631">
   <meta property="og:image:alt" content="Go Anything con el gopher de Go en un taller">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://fedeclavero.github.io/go-anything/#website","url":"https://fedeclavero.github.io/go-anything/","name":"Go Anything","inLanguage":["en","es"]},{"@type":"SoftwareSourceCode","@id":"https://fedeclavero.github.io/go-anything/#source","name":"Go Anything","alternateName":"Anything Go","url":"https://fedeclavero.github.io/go-anything/","codeRepository":"https://github.com/fedeclavero/go-anything","programmingLanguage":"Go","license":"https://github.com/fedeclavero/go-anything/blob/main/LICENSE","author":{"@type":"Person","name":"fedeclavero","url":"https://github.com/fedeclavero"},"description":"An open-source migration CLI and skill for coding agents. Port commands, services, and whole applications to Go and verify the behavior against the original."},{"@type":"TechArticle","@id":"https://fedeclavero.github.io/go-anything/es/flujo/#page","url":"https://fedeclavero.github.io/go-anything/es/flujo/","headline":"Cómo migrar una aplicación a Go","description":"Armá un plan para migrar a Go con tu agente. Capturá el original, implementá cada unidad y verificá la aplicación completa con pruebas de integración.","inLanguage":"es","isPartOf":{"@id":"https://fedeclavero.github.io/go-anything/#website"},"about":{"@id":"https://fedeclavero.github.io/go-anything/#source"},"author":{"@type":"Person","name":"fedeclavero","url":"https://github.com/fedeclavero"},"mainEntityOfPage":"https://fedeclavero.github.io/go-anything/es/flujo/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://erwin-rs.github.io/go-anything/#website","url":"https://erwin-rs.github.io/go-anything/","name":"Go Anything","inLanguage":["en","es"]},{"@type":"SoftwareSourceCode","@id":"https://erwin-rs.github.io/go-anything/#source","name":"Go Anything","alternateName":"Anything Go","url":"https://erwin-rs.github.io/go-anything/","codeRepository":"https://github.com/erwin-rs/go-anything","programmingLanguage":"Go","license":"https://github.com/erwin-rs/go-anything/blob/main/LICENSE","author":{"@type":"Person","name":"erwin-rs","url":"https://github.com/erwin-rs"},"description":"An open-source migration CLI and skill for coding agents. Port commands, services, and whole applications to Go and verify the behavior against the original."},{"@type":"TechArticle","@id":"https://erwin-rs.github.io/go-anything/es/flujo/#page","url":"https://erwin-rs.github.io/go-anything/es/flujo/","headline":"Cómo migrar una aplicación a Go","description":"Armá un plan para migrar a Go con tu agente. Capturá el original, implementá cada unidad y verificá la aplicación completa con pruebas de integración.","inLanguage":"es","isPartOf":{"@id":"https://erwin-rs.github.io/go-anything/#website"},"about":{"@id":"https://erwin-rs.github.io/go-anything/#source"},"author":{"@type":"Person","name":"erwin-rs","url":"https://github.com/erwin-rs"},"mainEntityOfPage":"https://erwin-rs.github.io/go-anything/es/flujo/"}]}</script>
   <script src="/go-anything/assets/site.js" defer></script>
 </head>
 <body>
@@ -34,7 +34,7 @@
   <header class="topbar">
     <div class="wrap">
       <a class="wordmark" href="/go-anything/es/"><span class="mark" aria-hidden="true">&gt;_</span>Go Anything</a>
-      <nav aria-label="Navegación principal"><ul class="navlist"><li><a href="/go-anything/es/">Inicio</a></li><li><a href="/go-anything/es/flujo/" aria-current="page">Flujo</a></li><li><a href="/go-anything/es/pruebas/">Pruebas</a></li><li><a href="https://github.com/fedeclavero/go-anything">GitHub</a></li><li><a href="/go-anything/workflow/" lang="en" hreflang="en" data-language="en">English</a></li></ul></nav>
+      <nav aria-label="Navegación principal"><ul class="navlist"><li><a href="/go-anything/es/">Inicio</a></li><li><a href="/go-anything/es/flujo/" aria-current="page">Flujo</a></li><li><a href="/go-anything/es/pruebas/">Pruebas</a></li><li><a href="https://github.com/erwin-rs/go-anything">GitHub</a></li><li><a href="/go-anything/workflow/" lang="en" hreflang="en" data-language="en">English</a></li></ul></nav>
     </div>
   </header>
   <aside class="language-note" data-language-note hidden>
@@ -58,7 +58,7 @@
           <li>Creá <code>migration-app.json</code> con las unidades en orden, un manifiesto de casos por unidad y un manifiesto de integración obligatorio. Indicá las dependencias entre unidades con <code>depends_on</code>.</li>
           <li>Capturá el comportamiento del original antes de hacer cambios. El agente consulta la documentación de la versión objetivo de Go, implementa el reemplazo, lo compila y lo prueba.</li>
         </ol>
-        <p><a href="https://github.com/fedeclavero/go-anything/blob/v0.3.0/skills/go-anything/SKILL.md">SKILL.md</a> · <a href="https://go.dev/doc/toolchain">Versiones de Go</a> · <a href="https://go.dev/wiki/CodeReviewComments">Revisión de código en Go</a></p>
+        <p><a href="https://github.com/erwin-rs/go-anything/blob/v0.3.0/skills/go-anything/SKILL.md">SKILL.md</a> · <a href="https://go.dev/doc/toolchain">Versiones de Go</a> · <a href="https://go.dev/wiki/CodeReviewComments">Revisión de código en Go</a></p>
       </div>
       <figure><img class="art" src="/go-anything/assets/agent-vs-cli.webp" width="1200" height="800" alt="El agente consulta documentación y escribe, compila y prueba el port. La CLI captura ambas versiones, compara y falla si difieren." loading="lazy" decoding="async"><figcaption>El agente implementa el reemplazo y la CLI mide los casos.</figcaption></figure>
     </section>
@@ -98,8 +98,8 @@ go-anything app gate</code></pre>
     </section>
   </main>
   <footer class="foot"><div class="wrap">
-    <p><a href="https://github.com/fedeclavero/go-anything">fedeclavero/go-anything</a> · <a href="https://github.com/fedeclavero/go-anything/blob/main/LICENSE">MIT</a></p>
-    <ul class="navlist"><li><a href="/go-anything/llms.txt">Índice para agentes</a></li><li><a href="/go-anything/sitemap.xml">Mapa del sitio</a></li><li><a href="https://github.com/fedeclavero/go-anything/blob/main/docs/assets/ARTWORK.md">Créditos de imágenes</a></li></ul>
+    <p><a href="https://github.com/erwin-rs/go-anything">erwin-rs/go-anything</a> · <a href="https://github.com/erwin-rs/go-anything/blob/main/LICENSE">MIT</a></p>
+    <ul class="navlist"><li><a href="/go-anything/llms.txt">Índice para agentes</a></li><li><a href="/go-anything/sitemap.xml">Mapa del sitio</a></li><li><a href="https://github.com/erwin-rs/go-anything/blob/main/docs/assets/ARTWORK.md">Créditos de imágenes</a></li></ul>
   </div></footer>
 </body>
 </html>

@@ -11,9 +11,9 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/fedeclavero/go-anything/internal/mcpserver"
-	"github.com/fedeclavero/go-anything/internal/migrate"
-	"github.com/fedeclavero/go-anything/skills/go-anything"
+	"github.com/erwin-rs/go-anything/internal/mcpserver"
+	"github.com/erwin-rs/go-anything/internal/migrate"
+	"github.com/erwin-rs/go-anything/skills/go-anything"
 )
 
 const version = "0.3.0"

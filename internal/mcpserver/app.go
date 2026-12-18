@@ -3,7 +3,7 @@ package mcpserver
 import (
 	"context"
 
-	"github.com/fedeclavero/go-anything/internal/migrate"
+	"github.com/erwin-rs/go-anything/internal/migrate"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 

@@ -7,12 +7,12 @@
   <title>Pruebas reproducibles de migración a Go | Go Anything</title>
   <meta name="description" content="Reproducí la migración del sitio de notas y su API de Node.js a Go, y consultá las pruebas anteriores de una CLI Python y un servicio HTTP.">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <link rel="canonical" href="https://fedeclavero.github.io/go-anything/es/pruebas/">
-  <link rel="alternate" hreflang="en" href="https://fedeclavero.github.io/go-anything/verification/">
-  <link rel="alternate" hreflang="es" href="https://fedeclavero.github.io/go-anything/es/pruebas/">
-  <link rel="alternate" hreflang="x-default" href="https://fedeclavero.github.io/go-anything/verification/">
+  <link rel="canonical" href="https://erwin-rs.github.io/go-anything/es/pruebas/">
+  <link rel="alternate" hreflang="en" href="https://erwin-rs.github.io/go-anything/verification/">
+  <link rel="alternate" hreflang="es" href="https://erwin-rs.github.io/go-anything/es/pruebas/">
+  <link rel="alternate" hreflang="x-default" href="https://erwin-rs.github.io/go-anything/verification/">
   <link rel="icon" href="/go-anything/assets/favicon.svg" type="image/svg+xml">
-  <link rel="sitemap" href="https://fedeclavero.github.io/go-anything/sitemap.xml" type="application/xml">
+  <link rel="sitemap" href="https://erwin-rs.github.io/go-anything/sitemap.xml" type="application/xml">
   <link rel="stylesheet" href="/go-anything/assets/site.css">
   <meta property="og:site_name" content="Go Anything">
   <meta property="og:type" content="website">
@@ -20,13 +20,13 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="Pruebas reproducibles de migración a Go | Go Anything">
   <meta property="og:description" content="Reproducí la migración del sitio de notas y su API de Node.js a Go, y consultá las pruebas anteriores de una CLI Python y un servicio HTTP.">
-  <meta property="og:url" content="https://fedeclavero.github.io/go-anything/es/pruebas/">
-  <meta property="og:image" content="https://fedeclavero.github.io/go-anything/assets/social-cover.jpg">
+  <meta property="og:url" content="https://erwin-rs.github.io/go-anything/es/pruebas/">
+  <meta property="og:image" content="https://erwin-rs.github.io/go-anything/assets/social-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="631">
   <meta property="og:image:alt" content="Go Anything con el gopher de Go en un taller">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://fedeclavero.github.io/go-anything/#website","url":"https://fedeclavero.github.io/go-anything/","name":"Go Anything","inLanguage":["en","es"]},{"@type":"SoftwareSourceCode","@id":"https://fedeclavero.github.io/go-anything/#source","name":"Go Anything","alternateName":"Anything Go","url":"https://fedeclavero.github.io/go-anything/","codeRepository":"https://github.com/fedeclavero/go-anything","programmingLanguage":"Go","license":"https://github.com/fedeclavero/go-anything/blob/main/LICENSE","author":{"@type":"Person","name":"fedeclavero","url":"https://github.com/fedeclavero"},"description":"An open-source migration CLI and skill for coding agents. Port commands, services, and whole applications to Go and verify the behavior against the original."},{"@type":"TechArticle","@id":"https://fedeclavero.github.io/go-anything/es/pruebas/#page","url":"https://fedeclavero.github.io/go-anything/es/pruebas/","headline":"Pruebas reproducibles","description":"Reproducí la migración del sitio de notas y su API de Node.js a Go, y consultá las pruebas anteriores de una CLI Python y un servicio HTTP.","inLanguage":"es","isPartOf":{"@id":"https://fedeclavero.github.io/go-anything/#website"},"about":{"@id":"https://fedeclavero.github.io/go-anything/#source"},"author":{"@type":"Person","name":"fedeclavero","url":"https://github.com/fedeclavero"},"mainEntityOfPage":"https://fedeclavero.github.io/go-anything/es/pruebas/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://erwin-rs.github.io/go-anything/#website","url":"https://erwin-rs.github.io/go-anything/","name":"Go Anything","inLanguage":["en","es"]},{"@type":"SoftwareSourceCode","@id":"https://erwin-rs.github.io/go-anything/#source","name":"Go Anything","alternateName":"Anything Go","url":"https://erwin-rs.github.io/go-anything/","codeRepository":"https://github.com/erwin-rs/go-anything","programmingLanguage":"Go","license":"https://github.com/erwin-rs/go-anything/blob/main/LICENSE","author":{"@type":"Person","name":"erwin-rs","url":"https://github.com/erwin-rs"},"description":"An open-source migration CLI and skill for coding agents. Port commands, services, and whole applications to Go and verify the behavior against the original."},{"@type":"TechArticle","@id":"https://erwin-rs.github.io/go-anything/es/pruebas/#page","url":"https://erwin-rs.github.io/go-anything/es/pruebas/","headline":"Pruebas reproducibles","description":"Reproducí la migración del sitio de notas y su API de Node.js a Go, y consultá las pruebas anteriores de una CLI Python y un servicio HTTP.","inLanguage":"es","isPartOf":{"@id":"https://erwin-rs.github.io/go-anything/#website"},"about":{"@id":"https://erwin-rs.github.io/go-anything/#source"},"author":{"@type":"Person","name":"erwin-rs","url":"https://github.com/erwin-rs"},"mainEntityOfPage":"https://erwin-rs.github.io/go-anything/es/pruebas/"}]}</script>
   <script src="/go-anything/assets/site.js" defer></script>
 </head>
 <body>
@@ -34,7 +34,7 @@
   <header class="topbar">
     <div class="wrap">
       <a class="wordmark" href="/go-anything/es/"><span class="mark" aria-hidden="true">&gt;_</span>Go Anything</a>
-      <nav aria-label="Navegación principal"><ul class="navlist"><li><a href="/go-anything/es/">Inicio</a></li><li><a href="/go-anything/es/flujo/">Flujo</a></li><li><a href="/go-anything/es/pruebas/" aria-current="page">Pruebas</a></li><li><a href="https://github.com/fedeclavero/go-anything">GitHub</a></li><li><a href="/go-anything/verification/" lang="en" hreflang="en" data-language="en">English</a></li></ul></nav>
+      <nav aria-label="Navegación principal"><ul class="navlist"><li><a href="/go-anything/es/">Inicio</a></li><li><a href="/go-anything/es/flujo/">Flujo</a></li><li><a href="/go-anything/es/pruebas/" aria-current="page">Pruebas</a></li><li><a href="https://github.com/erwin-rs/go-anything">GitHub</a></li><li><a href="/go-anything/verification/" lang="en" hreflang="en" data-language="en">English</a></li></ul></nav>
     </div>
   </header>
   <aside class="language-note" data-language-note hidden>
@@ -53,7 +53,7 @@
     <section id="notes-app" class="wrap section split ruled">
       <div>
         <h2>Sitio y API de notas</h2>
-        <p>El ejemplo <a href="https://github.com/fedeclavero/go-anything/tree/v0.3.0/examples/notes-app-to-go">notes-app-to-go</a> incluye el servidor original y un binario Go que incorpora los archivos web. Los seis casos de la versión 0.3.0 coincidieron.</p>
+        <p>El ejemplo <a href="https://github.com/erwin-rs/go-anything/tree/v0.3.0/examples/notes-app-to-go">notes-app-to-go</a> incluye el servidor original y un binario Go que incorpora los archivos web. Los seis casos de la versión 0.3.0 coincidieron.</p>
         <dl class="metrics">
           <div><dt>API de notas</dt><dd>3</dd></div>
           <div><dt>Interfaz web</dt><dd>2</dd></div>
@@ -77,7 +77,7 @@
           <p>Usá Go, Node.js y un shell POSIX para ejecutar la comparación. Node.js sirve para correr el original.</p>
         </div>
         <div>
-          <pre role="region" aria-label="Reproducí la migración del sitio de notas" tabindex="0"><code>git clone --branch v0.3.0 https://github.com/fedeclavero/go-anything.git
+          <pre role="region" aria-label="Reproducí la migración del sitio de notas" tabindex="0"><code>git clone --branch v0.3.0 https://github.com/erwin-rs/go-anything.git
 cd go-anything
 ./examples/notes-app-to-go/verify.sh</code></pre>
         </div>
@@ -90,11 +90,11 @@ cd go-anything
           <caption>Casos declarados en los manifiestos publicados.</caption>
           <thead><tr><th scope="col">Migración</th><th scope="col">Casos</th><th scope="col">Qué se comprobó</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><a href="https://github.com/fedeclavero/go-anything/tree/v0.2.0/examples/python-to-go">Python CLI</a></th><td>3 de 3</td><td>Entrada vacía, Unicode y error con salida no cero.</td></tr>
-            <tr><th scope="row"><a href="https://github.com/fedeclavero/go-anything/tree/v0.2.0/examples/node-http-to-go">Node.js HTTP</a></th><td>4 de 4</td><td>Cuerpo binario, cuerpo vacío, 405 y 404.</td></tr>
+            <tr><th scope="row"><a href="https://github.com/erwin-rs/go-anything/tree/v0.2.0/examples/python-to-go">Python CLI</a></th><td>3 de 3</td><td>Entrada vacía, Unicode y error con salida no cero.</td></tr>
+            <tr><th scope="row"><a href="https://github.com/erwin-rs/go-anything/tree/v0.2.0/examples/node-http-to-go">Node.js HTTP</a></th><td>4 de 4</td><td>Cuerpo binario, cuerpo vacío, 405 y 404.</td></tr>
           </tbody>
         </table>
-        <p><a href="https://github.com/fedeclavero/go-anything/actions/runs/48790557692">Ver ejecución de GitHub Actions</a></p>
+        <p><a href="https://github.com/erwin-rs/go-anything/actions/runs/48790557692">Ver ejecución de GitHub Actions</a></p>
       </div>
       <figure><img class="art" src="/go-anything/assets/verified-migrations.webp" width="1200" height="800" alt="Coincidieron 3 casos de la CLI Python y 4 casos HTTP de Node.js. Ambas pruebas rechazaron un binario alterado." loading="lazy" decoding="async"><figcaption>Resultados de los ejemplos de la versión 0.2.0.</figcaption></figure>
     </section>
@@ -104,7 +104,7 @@ cd go-anything
         <p>Usá Go, Python 3 y Node.js con fetch integrado. Los scripts ejecutan comandos y crean archivos temporales. El ejemplo HTTP levanta ambos servidores en loopback y verifica estado, encabezados seleccionados y cuerpo.</p>
         <p>La CLI Python también prueba activación, reversión y un binario Go independiente. El caso HTTP comprueba que un adaptador que no puede iniciar el programa se rechace al capturar.</p>
       </div>
-      <div><pre role="region" aria-label="Reproducí las pruebas de la versión 0.2.0" tabindex="0"><code>git clone --branch v0.2.0 https://github.com/fedeclavero/go-anything.git
+      <div><pre role="region" aria-label="Reproducí las pruebas de la versión 0.2.0" tabindex="0"><code>git clone --branch v0.2.0 https://github.com/erwin-rs/go-anything.git
 cd go-anything
 ./examples/python-to-go/demo.sh
 ./examples/node-http-to-go/verify.sh</code></pre></div>
@@ -116,8 +116,8 @@ cd go-anything
     </section>
   </main>
   <footer class="foot"><div class="wrap">
-    <p><a href="https://github.com/fedeclavero/go-anything">fedeclavero/go-anything</a> · <a href="https://github.com/fedeclavero/go-anything/blob/main/LICENSE">MIT</a></p>
-    <ul class="navlist"><li><a href="/go-anything/llms.txt">Índice para agentes</a></li><li><a href="/go-anything/sitemap.xml">Mapa del sitio</a></li><li><a href="https://github.com/fedeclavero/go-anything/blob/main/docs/assets/ARTWORK.md">Créditos de imágenes</a></li></ul>
+    <p><a href="https://github.com/erwin-rs/go-anything">erwin-rs/go-anything</a> · <a href="https://github.com/erwin-rs/go-anything/blob/main/LICENSE">MIT</a></p>
+    <ul class="navlist"><li><a href="/go-anything/llms.txt">Índice para agentes</a></li><li><a href="/go-anything/sitemap.xml">Mapa del sitio</a></li><li><a href="https://github.com/erwin-rs/go-anything/blob/main/docs/assets/ARTWORK.md">Créditos de imágenes</a></li></ul>
   </div></footer>
 </body>
 </html>

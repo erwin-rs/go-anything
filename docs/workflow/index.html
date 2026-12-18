@@ -7,12 +7,12 @@
   <title>How to migrate an app to Go | Go Anything</title>
   <meta name="description" content="Plan a Go migration with a coding agent. Capture the original, port each unit, and verify the complete application with integration cases.">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <link rel="canonical" href="https://fedeclavero.github.io/go-anything/workflow/">
-  <link rel="alternate" hreflang="en" href="https://fedeclavero.github.io/go-anything/workflow/">
-  <link rel="alternate" hreflang="es" href="https://fedeclavero.github.io/go-anything/es/flujo/">
-  <link rel="alternate" hreflang="x-default" href="https://fedeclavero.github.io/go-anything/workflow/">
+  <link rel="canonical" href="https://erwin-rs.github.io/go-anything/workflow/">
+  <link rel="alternate" hreflang="en" href="https://erwin-rs.github.io/go-anything/workflow/">
+  <link rel="alternate" hreflang="es" href="https://erwin-rs.github.io/go-anything/es/flujo/">
+  <link rel="alternate" hreflang="x-default" href="https://erwin-rs.github.io/go-anything/workflow/">
   <link rel="icon" href="/go-anything/assets/favicon.svg" type="image/svg+xml">
-  <link rel="sitemap" href="https://fedeclavero.github.io/go-anything/sitemap.xml" type="application/xml">
+  <link rel="sitemap" href="https://erwin-rs.github.io/go-anything/sitemap.xml" type="application/xml">
   <link rel="stylesheet" href="/go-anything/assets/site.css">
   <meta property="og:site_name" content="Go Anything">
   <meta property="og:type" content="website">
@@ -20,13 +20,13 @@
   <meta property="og:locale:alternate" content="es_AR">
   <meta property="og:title" content="How to migrate an app to Go | Go Anything">
   <meta property="og:description" content="Plan a Go migration with a coding agent. Capture the original, port each unit, and verify the complete application with integration cases.">
-  <meta property="og:url" content="https://fedeclavero.github.io/go-anything/workflow/">
-  <meta property="og:image" content="https://fedeclavero.github.io/go-anything/assets/social-cover.jpg">
+  <meta property="og:url" content="https://erwin-rs.github.io/go-anything/workflow/">
+  <meta property="og:image" content="https://erwin-rs.github.io/go-anything/assets/social-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="631">
   <meta property="og:image:alt" content="Go Anything with the Go gopher at a migration workbench">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://fedeclavero.github.io/go-anything/#website","url":"https://fedeclavero.github.io/go-anything/","name":"Go Anything","inLanguage":["en","es"]},{"@type":"SoftwareSourceCode","@id":"https://fedeclavero.github.io/go-anything/#source","name":"Go Anything","alternateName":"Anything Go","url":"https://fedeclavero.github.io/go-anything/","codeRepository":"https://github.com/fedeclavero/go-anything","programmingLanguage":"Go","license":"https://github.com/fedeclavero/go-anything/blob/main/LICENSE","author":{"@type":"Person","name":"fedeclavero","url":"https://github.com/fedeclavero"},"description":"An open-source migration CLI and skill for coding agents. Port commands, services, and whole applications to Go and verify the behavior against the original."},{"@type":"TechArticle","@id":"https://fedeclavero.github.io/go-anything/workflow/#page","url":"https://fedeclavero.github.io/go-anything/workflow/","headline":"How to migrate an app to Go","description":"Plan a Go migration with a coding agent. Capture the original, port each unit, and verify the complete application with integration cases.","inLanguage":"en","isPartOf":{"@id":"https://fedeclavero.github.io/go-anything/#website"},"about":{"@id":"https://fedeclavero.github.io/go-anything/#source"},"author":{"@type":"Person","name":"fedeclavero","url":"https://github.com/fedeclavero"},"mainEntityOfPage":"https://fedeclavero.github.io/go-anything/workflow/"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://erwin-rs.github.io/go-anything/#website","url":"https://erwin-rs.github.io/go-anything/","name":"Go Anything","inLanguage":["en","es"]},{"@type":"SoftwareSourceCode","@id":"https://erwin-rs.github.io/go-anything/#source","name":"Go Anything","alternateName":"Anything Go","url":"https://erwin-rs.github.io/go-anything/","codeRepository":"https://github.com/erwin-rs/go-anything","programmingLanguage":"Go","license":"https://github.com/erwin-rs/go-anything/blob/main/LICENSE","author":{"@type":"Person","name":"erwin-rs","url":"https://github.com/erwin-rs"},"description":"An open-source migration CLI and skill for coding agents. Port commands, services, and whole applications to Go and verify the behavior against the original."},{"@type":"TechArticle","@id":"https://erwin-rs.github.io/go-anything/workflow/#page","url":"https://erwin-rs.github.io/go-anything/workflow/","headline":"How to migrate an app to Go","description":"Plan a Go migration with a coding agent. Capture the original, port each unit, and verify the complete application with integration cases.","inLanguage":"en","isPartOf":{"@id":"https://erwin-rs.github.io/go-anything/#website"},"about":{"@id":"https://erwin-rs.github.io/go-anything/#source"},"author":{"@type":"Person","name":"erwin-rs","url":"https://github.com/erwin-rs"},"mainEntityOfPage":"https://erwin-rs.github.io/go-anything/workflow/"}]}</script>
   <script src="/go-anything/assets/site.js" defer></script>
 </head>
 <body>
@@ -34,7 +34,7 @@
   <header class="topbar">
     <div class="wrap">
       <a class="wordmark" href="/go-anything/"><span class="mark" aria-hidden="true">&gt;_</span>Go Anything</a>
-      <nav aria-label="Main navigation"><ul class="navlist"><li><a href="/go-anything/">Overview</a></li><li><a href="/go-anything/workflow/" aria-current="page">Workflow</a></li><li><a href="/go-anything/verification/">Test results</a></li><li><a href="https://github.com/fedeclavero/go-anything">GitHub</a></li><li><a href="/go-anything/es/flujo/" lang="es" hreflang="es" data-language="es">Español</a></li></ul></nav>
+      <nav aria-label="Main navigation"><ul class="navlist"><li><a href="/go-anything/">Overview</a></li><li><a href="/go-anything/workflow/" aria-current="page">Workflow</a></li><li><a href="/go-anything/verification/">Test results</a></li><li><a href="https://github.com/erwin-rs/go-anything">GitHub</a></li><li><a href="/go-anything/es/flujo/" lang="es" hreflang="es" data-language="es">Español</a></li></ul></nav>
     </div>
   </header>
   <aside class="language-note" data-language-note hidden>
@@ -58,7 +58,7 @@
           <li>Create <code>migration-app.json</code> with ordered units, one case manifest per unit, and a required integration manifest. Record unit dependencies with <code>depends_on</code>.</li>
           <li>Capture the original behavior before making changes. The agent checks the documentation for your target Go version, then writes, builds, and tests the port.</li>
         </ol>
-        <p><a href="https://github.com/fedeclavero/go-anything/blob/v0.3.0/skills/go-anything/SKILL.md">SKILL.md</a> · <a href="https://go.dev/doc/toolchain">Go toolchains</a> · <a href="https://go.dev/wiki/CodeReviewComments">Go code review guidance</a></p>
+        <p><a href="https://github.com/erwin-rs/go-anything/blob/v0.3.0/skills/go-anything/SKILL.md">SKILL.md</a> · <a href="https://go.dev/doc/toolchain">Go toolchains</a> · <a href="https://go.dev/wiki/CodeReviewComments">Go code review guidance</a></p>
       </div>
       <figure><img class="art" src="/go-anything/assets/agent-vs-cli.webp" width="1200" height="800" alt="The coding agent reads documentation and writes, builds, and tests the port. The CLI captures both versions, compares them, and fails on differences." loading="lazy" decoding="async"><figcaption>The agent implements the port and the CLI measures the cases.</figcaption></figure>
     </section>
@@ -98,8 +98,8 @@ go-anything app gate</code></pre>
     </section>
   </main>
   <footer class="foot"><div class="wrap">
-    <p><a href="https://github.com/fedeclavero/go-anything">fedeclavero/go-anything</a> · <a href="https://github.com/fedeclavero/go-anything/blob/main/LICENSE">MIT</a></p>
-    <ul class="navlist"><li><a href="/go-anything/llms.txt">Agent index</a></li><li><a href="/go-anything/sitemap.xml">Sitemap</a></li><li><a href="https://github.com/fedeclavero/go-anything/blob/main/docs/assets/ARTWORK.md">Artwork credits</a></li></ul>
+    <p><a href="https://github.com/erwin-rs/go-anything">erwin-rs/go-anything</a> · <a href="https://github.com/erwin-rs/go-anything/blob/main/LICENSE">MIT</a></p>
+    <ul class="navlist"><li><a href="/go-anything/llms.txt">Agent index</a></li><li><a href="/go-anything/sitemap.xml">Sitemap</a></li><li><a href="https://github.com/erwin-rs/go-anything/blob/main/docs/assets/ARTWORK.md">Artwork credits</a></li></ul>
   </div></footer>
 </body>
 </html>

@@ -8,7 +8,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/fedeclavero/go-anything/internal/migrate"
+	"github.com/erwin-rs/go-anything/internal/migrate"
 )
 
 const appUsage = `Usage: go-anything app <command> [options]
