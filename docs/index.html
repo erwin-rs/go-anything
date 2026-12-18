@@ -3,23 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <title>Go Anything | Migrate apps to Go with a coding agent</title>
-  <meta name="description" content="An open-source migration CLI and skill for coding agents. Port commands, services, and whole applications to Go and verify the behavior against the original.">
+  <meta name="color-scheme" content="dark">
+  <title>Go Anything | Migrate software to Go with coding agents</title>
+  <meta name="description" content="Open-source Go migration CLI and skill for coding agents. Inventory an app, port each unit to Go, and verify recorded behavior with reproducible tests.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="google-site-verification" content="-U6Ss2zGbSAs2lKmnMjmLmNqArKOoYuFwksBc6wtZOk">
   <link rel="canonical" href="https://erwin-rs.github.io/go-anything/">
   <link rel="alternate" hreflang="en" href="https://erwin-rs.github.io/go-anything/">
   <link rel="alternate" hreflang="es" href="https://erwin-rs.github.io/go-anything/es/">
   <link rel="alternate" hreflang="x-default" href="https://erwin-rs.github.io/go-anything/">
-  <link rel="icon" href="/go-anything/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="sitemap" href="https://erwin-rs.github.io/go-anything/sitemap.xml" type="application/xml">
-  <link rel="stylesheet" href="/go-anything/assets/site.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Red+Hat+Mono:wght@400;700&display=swap">
+  <link rel="stylesheet" href="assets/site.css">
   <meta property="og:site_name" content="Go Anything">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="es_AR">
-  <meta property="og:title" content="Go Anything | Migrate apps to Go with a coding agent">
+  <meta property="og:title" content="Go Anything | Migrate software to Go with coding agents">
   <meta property="og:description" content="An open-source migration CLI and skill for coding agents. Port commands, services, and whole applications to Go and verify the behavior against the original.">
   <meta property="og:url" content="https://erwin-rs.github.io/go-anything/">
   <meta property="og:image" content="https://erwin-rs.github.io/go-anything/assets/social-cover.jpg">
@@ -27,76 +30,240 @@
   <meta property="og:image:height" content="631">
   <meta property="og:image:alt" content="Go Anything with the Go gopher at a migration workbench">
   <meta name="twitter:card" content="summary_large_image">
+  <script>document.documentElement.classList.add("js");</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://erwin-rs.github.io/go-anything/#website","url":"https://erwin-rs.github.io/go-anything/","name":"Go Anything","inLanguage":["en","es"]},{"@type":"SoftwareSourceCode","@id":"https://erwin-rs.github.io/go-anything/#source","name":"Go Anything","alternateName":"Anything Go","url":"https://erwin-rs.github.io/go-anything/","codeRepository":"https://github.com/erwin-rs/go-anything","programmingLanguage":"Go","license":"https://github.com/erwin-rs/go-anything/blob/main/LICENSE","author":{"@type":"Person","name":"erwin-rs","url":"https://github.com/erwin-rs"},"description":"An open-source migration CLI and skill for coding agents. Port commands, services, and whole applications to Go and verify the behavior against the original."},{"@type":"WebPage","@id":"https://erwin-rs.github.io/go-anything/#page","url":"https://erwin-rs.github.io/go-anything/","name":"Go Anything","description":"An open-source migration CLI and skill for coding agents. Port commands, services, and whole applications to Go and verify the behavior against the original.","inLanguage":"en","isPartOf":{"@id":"https://erwin-rs.github.io/go-anything/#website"},"about":{"@id":"https://erwin-rs.github.io/go-anything/#source"}}]}</script>
-  <script src="/go-anything/assets/site.js" defer></script>
+  <script defer src="assets/site.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="topbar">
-    <div class="wrap">
-      <a class="wordmark" href="/go-anything/"><span class="mark" aria-hidden="true">&gt;_</span>Go Anything</a>
-      <nav aria-label="Main navigation"><ul class="navlist"><li><a href="/go-anything/" aria-current="page">Overview</a></li><li><a href="/go-anything/workflow/">Workflow</a></li><li><a href="/go-anything/verification/">Test results</a></li><li><a href="https://github.com/erwin-rs/go-anything">GitHub</a></li><li><a href="/go-anything/es/" lang="es" hreflang="es" data-language="es">Español</a></li></ul></nav>
+
+  <header class="site-header">
+    <div class="nav-pill" data-nav-pill>
+      <a class="brand" href="/go-anything/" aria-label="Go Anything home">go-anything<span class="brand-cursor" aria-hidden="true"></span></a>
+      <button class="nav-menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav id="primary-nav" aria-label="Main navigation">
+        <ul class="navlist">
+          <li><a href="/go-anything/" aria-current="page">Overview</a></li>
+          <li><a href="/go-anything/workflow/">Workflow</a></li>
+          <li><a href="/go-anything/verification/">Test results</a></li>
+          <li><a href="/go-anything/es/" lang="es" hreflang="es" data-language="es">Español</a></li>
+          <li><a class="nav-gh" href="https://github.com/erwin-rs/go-anything">GitHub</a></li>
+        </ul>
+      </nav>
     </div>
   </header>
+
   <aside class="language-note" data-language-note hidden>
-    <div class="wrap">
+    <div class="container">
       <a href="/go-anything/es/" hreflang="es" lang="es">Leé esta página en español</a>
       <button type="button" data-language-dismiss>Continue in English</button>
     </div>
   </aside>
+
   <main id="main">
-    <div class="scene">
-      <div class="wrap hero">
+    <section class="hero-stage" aria-label="Go Anything overview">
+      <canvas class="code-wall" data-code-wall aria-hidden="true"></canvas>
+
+      <div class="container hero-grid">
         <div class="hero-copy">
-          <a class="version-link" href="https://github.com/erwin-rs/go-anything/releases/tag/v0.3.0">Version 0.3.0</a>
           <h1>Migrate apps to Go.</h1>
           <p class="lede">Describe what you want to migrate. Your coding agent inventories the project and writes the Go port. The CLI records and compares the behavior covered by your test cases.</p>
           <div class="actions">
-            <a class="primary" href="#install">Install the CLI</a>
-            <a href="/go-anything/verification/">See test results</a>
+            <a class="btn" href="#install">Install the CLI</a>
+            <a class="action-link" href="/go-anything/verification/">See test results</a>
           </div>
         </div>
-        <div class="hero-frame">
-          <img class="art" src="/go-anything/assets/migration-workflow.webp" width="1200" height="800" alt="Capture the original, write the Go port, capture the Go build, then compare and gate." srcset="/go-anything/assets/migration-workflow-720.webp 720w, /go-anything/assets/migration-workflow.webp 1200w" sizes="(max-width: 52rem) 90vw, 610px" fetchpriority="high">
+
+        <div class="workbench" data-workbench>
+          <div class="wb-bar">
+            <div class="wb-tabs" role="tablist" aria-label="Recorded parity cases">
+              <button class="wb-tab" type="button" role="tab" id="tab-api" aria-selected="true" aria-controls="panel-api">notes-api <span class="wb-count">3/3</span></button>
+              <button class="wb-tab" type="button" role="tab" id="tab-ui" aria-selected="false" aria-controls="panel-ui" tabindex="-1">web-ui <span class="wb-count">2/2</span></button>
+              <button class="wb-tab" type="button" role="tab" id="tab-int" aria-selected="false" aria-controls="panel-int" tabindex="-1">integration <span class="wb-count">1/1</span></button>
+            </div>
+          </div>
+
+          <div class="wb-panel" role="tabpanel" id="panel-api" aria-labelledby="tab-api">
+            <div class="wb-split">
+              <div class="wb-pane">
+                <div class="wb-file"><span>Baseline</span><span>legacy.mjs</span></div>
+                <pre class="wb-code wb-code--baseline"><code>if (req.method === "POST" &amp;&amp; path === "/api/notes") {
+  if (!len || len &gt; 160) return json(res, 400, err);
+  notes.push(body.toString("utf8"));
+}</code></pre>
+              </div>
+              <div class="wb-pane">
+                <div class="wb-file wb-file--go"><span>Go port</span><span>main.go</span></div>
+                <pre class="wb-code wb-code--go"><code>case r.Method == http.MethodPost &amp;&amp; p == "/api/notes":
+  if len(b) == 0 || len(b) &gt; 160 || !utf8.Valid(b) {
+    writeJSON(w, 400, errMsg); return
+  }
+  app.save(string(b))</code></pre>
+              </div>
+            </div>
+            <div class="wb-gate">
+              <span class="wb-cmd">$ go-anything app gate</span>
+              <span class="wb-verdict"><span>notes-api 3/3 matched</span><span>exit 0</span></span>
+            </div>
+          </div>
+
+          <div class="wb-panel" role="tabpanel" id="panel-ui" aria-labelledby="tab-ui" hidden>
+            <div class="wb-split">
+              <div class="wb-pane">
+                <div class="wb-file"><span>Baseline</span><span>legacy.mjs</span></div>
+                <pre class="wb-code wb-code--baseline"><code>const page = readFileSync(new URL("./page.html", import.meta.url));
+if (path === "/") return send(res, 200, "text/html", page);
+if (path === "/app.js") return send(res, 200, "text/javascript", script);</code></pre>
+              </div>
+              <div class="wb-pane">
+                <div class="wb-file wb-file--go"><span>Go port</span><span>main.go</span></div>
+                <pre class="wb-code wb-code--go"><code>//go:embed page.html
+var page []byte
+
+//go:embed app.js
+var script []byte</code></pre>
+              </div>
+            </div>
+            <div class="wb-gate">
+              <span class="wb-cmd">$ go-anything app gate</span>
+              <span class="wb-verdict"><span>web-ui 2/2 matched</span><span>exit 0</span></span>
+            </div>
+          </div>
+
+          <div class="wb-panel" role="tabpanel" id="panel-int" aria-labelledby="tab-int" hidden>
+            <div class="wb-split">
+              <div class="wb-pane">
+                <div class="wb-file"><span>Loopback probe</span><span>browser-journey.json</span></div>
+                <pre class="wb-code wb-code--baseline"><code>GET  /            200  text/html
+GET  /app.js      200  text/javascript
+POST /api/notes   201  "café"
+GET  /api/notes   200  ["café"]</code></pre>
+              </div>
+              <div class="wb-pane">
+                <div class="wb-file wb-file--go"><span>Standalone Go binary</span><span>main.go</span></div>
+                <pre class="wb-code wb-code--go"><code>ln, _ := net.Listen("tcp4", "127.0.0.1:0")
+fmt.Println(ln.Addr().(*net.TCPAddr).Port)
+// No Node.js on PATH. All 4 loopback requests match.</code></pre>
+              </div>
+            </div>
+            <div class="wb-gate">
+              <span class="wb-cmd">$ go-anything app gate</span>
+              <span class="wb-verdict"><span>6/6 app cases matched</span><span>exit 0</span></span>
+            </div>
+          </div>
+
+          <div class="wb-meta">
+            <span>examples/notes-app-to-go</span>
+            <a href="https://github.com/erwin-rs/go-anything/releases/tag/v0.3.0">Version 0.3.0</a>
+          </div>
         </div>
       </div>
-    </div>
-    <section id="install" class="surface">
-      <div class="wrap section-content split">
-        <div>
-          <h2>Start in your own project</h2>
-          <p>Install the CLI with a toolchain that meets the Go version in the module. Open the project you want to port with your coding agent.</p>
-          <p><a href="https://github.com/erwin-rs/go-anything/blob/v0.3.0/go.mod">go.mod</a> · <a href="https://github.com/erwin-rs/go-anything/releases">Releases</a></p>
-        </div>
-        <div>
-          <pre role="region" aria-label="Install and read the workflow" tabindex="0"><code>go install github.com/erwin-rs/go-anything/cmd/go-anything@v0.3.0
+    </section>
+
+    <section id="install" class="folio-sec folio-sec--compact">
+      <div class="container">
+        <div class="folio-inner" data-reveal>
+          <div class="folio-body">
+            <h2>Install the CLI and skill</h2>
+            <div class="split-grid">
+              <div class="prose-stack">
+                <p>Install the CLI with a toolchain that meets the Go version in the module. Open the project you want to port with your coding agent.</p>
+                <div class="inline-links">
+                  <a href="https://github.com/erwin-rs/go-anything/blob/v0.3.0/go.mod">go.mod</a>
+                  <a href="https://github.com/erwin-rs/go-anything/releases">Releases</a>
+                </div>
+              </div>
+              <div class="code-well">
+                <pre role="region" aria-label="Install and read the workflow" tabindex="0"><code>go install github.com/erwin-rs/go-anything/cmd/go-anything@v0.3.0
 go-anything skill</code></pre>
-          <p class="footnote">Tell your agent “Read the skill, migrate this app to Go, and verify each unit and the integration test.”</p>
+                <p class="footnote">Tell your agent “Read the skill, migrate this app to Go, and verify each unit and the integration test.”</p>
+              </div>
+            </div>
+          </div>
+          <div class="folio-rail" aria-hidden="true">
+            <span class="folio-num">01</span>
+            <span class="folio-name">Install</span>
+          </div>
         </div>
       </div>
     </section>
-    <section class="wrap section ruled">
-      <h2>What you can migrate</h2>
-      <div class="cards">
-        <article class="card"><h3>Whole applications</h3><p>Put the UI, API, and other components in one plan. Verify each part and check how they work together.</p></article>
-        <article class="card"><h3>Libraries and services</h3><p>Use a driver to record values, HTTP responses, or state changes.</p></article>
-        <article class="card"><h3>Commands and scripts</h3><p>Run both implementations with the same arguments and input.</p></article>
+
+    <section class="folio-band">
+      <div class="container">
+        <div class="folio-inner" data-reveal>
+          <div class="folio-body">
+            <h2>What you can migrate</h2>
+            <div class="ledger-rows">
+              <article class="ledger-row">
+                <h3>Whole applications</h3>
+                <p>Put the UI, API, and other components in one plan. Verify each part and check how they work together.</p>
+              </article>
+              <article class="ledger-row">
+                <h3>Libraries and services</h3>
+                <p>Use a driver to record values, HTTP responses, or state changes.</p>
+              </article>
+              <article class="ledger-row">
+                <h3>Commands and scripts</h3>
+                <p>Run both implementations with the same arguments and input.</p>
+              </article>
+            </div>
+            <div class="inline-links">
+              <a href="/go-anything/workflow/">Read the migration workflow</a>
+            </div>
+          </div>
+          <div class="folio-rail" aria-hidden="true">
+            <span class="folio-num">02</span>
+            <span class="folio-name">Scope</span>
+          </div>
+        </div>
       </div>
-      <p><a href="/go-anything/workflow/">Read the migration workflow</a></p>
     </section>
-    <section class="wrap section ruled">
-      <h2>Frequently asked questions</h2>
-      <dl class="faq">
-        <div><dt>What does a passing gate prove?</dt><dd>The recorded cases matched. An app gate requires valid evidence for every unit and integration. Include any effects you want to verify in your cases.</dd></div>
-        <div><dt>Do I need Context7?</dt><dd>It is optional. A configured agent can use it to find docs for the selected version. It can also use the <a href="https://go.dev/doc/">official Go documentation</a>.</dd></div>
-        <div><dt>Does the port have to be an optimization?</dt><dd>Use it to learn Go, ship a binary, or maintain one codebase. You can set and measure performance goals separately.</dd></div>
-        <div><dt>What happened to Anything Go?</dt><dd>The project by erwin-rs adopted the name Go Anything in <a href="https://github.com/erwin-rs/go-anything/releases/tag/v0.2.0">v0.2.0</a>.</dd></div>
-      </dl>
+
+    <section class="folio-sec folio-sec--wide">
+      <div class="container">
+        <div class="folio-inner" data-reveal>
+          <div class="folio-body">
+            <h2>Parity gates, docs, and scope</h2>
+            <dl class="faq-list">
+              <div class="faq-item">
+                <dt>What does a passing gate prove?</dt>
+                <dd>The recorded cases matched. An app gate requires valid evidence for every unit and integration. Include any effects you want to verify in your cases.</dd>
+              </div>
+              <div class="faq-item">
+                <dt>Do I need Context7?</dt>
+                <dd>It is optional. A configured agent can use it to find docs for the selected version. It can also use the <a href="https://go.dev/doc/">official Go documentation</a>.</dd>
+              </div>
+              <div class="faq-item">
+                <dt>Does the port have to be an optimization?</dt>
+                <dd>Use it to learn Go, ship a binary, or maintain one codebase. You can set and measure performance goals separately.</dd>
+              </div>
+              <div class="faq-item">
+                <dt>What happened to Anything Go?</dt>
+                <dd>The project by erwin-rs adopted the name Go Anything in <a href="https://github.com/erwin-rs/go-anything/releases/tag/v0.2.0">v0.2.0</a>.</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="folio-rail" aria-hidden="true">
+            <span class="folio-num">03</span>
+            <span class="folio-name">Answers</span>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
-  <footer class="foot"><div class="wrap">
-    <p><a href="https://github.com/erwin-rs/go-anything">erwin-rs/go-anything</a> · <a href="https://github.com/erwin-rs/go-anything/blob/main/LICENSE">MIT</a></p>
-    <ul class="navlist"><li><a href="/go-anything/llms.txt">Agent index</a></li><li><a href="/go-anything/sitemap.xml">Sitemap</a></li><li><a href="https://github.com/erwin-rs/go-anything/blob/main/docs/assets/ARTWORK.md">Artwork credits</a></li></ul>
-  </div></footer>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-meta">
+        <a href="https://github.com/erwin-rs/go-anything">erwin-rs/go-anything</a>
+        <a href="https://github.com/erwin-rs/go-anything/blob/main/LICENSE">MIT</a>
+      </div>
+      <ul class="footer-links">
+        <li><a href="/go-anything/llms.txt">Agent index</a></li>
+        <li><a href="/go-anything/sitemap.xml">Sitemap</a></li>
+        <li><a href="https://github.com/erwin-rs/go-anything/blob/main/docs/assets/ARTWORK.md">Artwork credits</a></li>
+      </ul>
+    </div>
+  </footer>
 </body>
 </html>

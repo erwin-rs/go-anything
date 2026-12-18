@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark">
   <title>Cómo migrar una aplicación a Go | Go Anything</title>
   <meta name="description" content="Armá un plan para migrar a Go con tu agente. Capturá el original, implementá cada unidad y verificá la aplicación completa con pruebas de integración.">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -11,9 +11,12 @@
   <link rel="alternate" hreflang="en" href="https://erwin-rs.github.io/go-anything/workflow/">
   <link rel="alternate" hreflang="es" href="https://erwin-rs.github.io/go-anything/es/flujo/">
   <link rel="alternate" hreflang="x-default" href="https://erwin-rs.github.io/go-anything/workflow/">
-  <link rel="icon" href="/go-anything/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
   <link rel="sitemap" href="https://erwin-rs.github.io/go-anything/sitemap.xml" type="application/xml">
-  <link rel="stylesheet" href="/go-anything/assets/site.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Red+Hat+Mono:wght@400;700&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
   <meta property="og:site_name" content="Go Anything">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_AR">
@@ -26,80 +29,180 @@
   <meta property="og:image:height" content="631">
   <meta property="og:image:alt" content="Go Anything con el gopher de Go en un taller">
   <meta name="twitter:card" content="summary_large_image">
+  <script>document.documentElement.classList.add("js");</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://erwin-rs.github.io/go-anything/#website","url":"https://erwin-rs.github.io/go-anything/","name":"Go Anything","inLanguage":["en","es"]},{"@type":"SoftwareSourceCode","@id":"https://erwin-rs.github.io/go-anything/#source","name":"Go Anything","alternateName":"Anything Go","url":"https://erwin-rs.github.io/go-anything/","codeRepository":"https://github.com/erwin-rs/go-anything","programmingLanguage":"Go","license":"https://github.com/erwin-rs/go-anything/blob/main/LICENSE","author":{"@type":"Person","name":"erwin-rs","url":"https://github.com/erwin-rs"},"description":"An open-source migration CLI and skill for coding agents. Port commands, services, and whole applications to Go and verify the behavior against the original."},{"@type":"TechArticle","@id":"https://erwin-rs.github.io/go-anything/es/flujo/#page","url":"https://erwin-rs.github.io/go-anything/es/flujo/","headline":"Cómo migrar una aplicación a Go","description":"Armá un plan para migrar a Go con tu agente. Capturá el original, implementá cada unidad y verificá la aplicación completa con pruebas de integración.","inLanguage":"es","isPartOf":{"@id":"https://erwin-rs.github.io/go-anything/#website"},"about":{"@id":"https://erwin-rs.github.io/go-anything/#source"},"author":{"@type":"Person","name":"erwin-rs","url":"https://github.com/erwin-rs"},"mainEntityOfPage":"https://erwin-rs.github.io/go-anything/es/flujo/"}]}</script>
-  <script src="/go-anything/assets/site.js" defer></script>
+  <script defer src="../../assets/site.js"></script>
 </head>
 <body>
-  <a class="skip" href="#main">Ir al contenido</a>
-  <header class="topbar">
-    <div class="wrap">
-      <a class="wordmark" href="/go-anything/es/"><span class="mark" aria-hidden="true">&gt;_</span>Go Anything</a>
-      <nav aria-label="Navegación principal"><ul class="navlist"><li><a href="/go-anything/es/">Inicio</a></li><li><a href="/go-anything/es/flujo/" aria-current="page">Flujo</a></li><li><a href="/go-anything/es/pruebas/">Pruebas</a></li><li><a href="https://github.com/erwin-rs/go-anything">GitHub</a></li><li><a href="/go-anything/workflow/" lang="en" hreflang="en" data-language="en">English</a></li></ul></nav>
+  <a class="skip" href="#main">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="nav-pill" data-nav-pill>
+      <a class="brand" href="/go-anything/es/" aria-label="Inicio de Go Anything">go-anything<span class="brand-cursor" aria-hidden="true"></span></a>
+      <button class="nav-menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav">Menú</button>
+      <nav id="primary-nav" aria-label="Navegación principal">
+        <ul class="navlist">
+          <li><a href="/go-anything/es/">Resumen</a></li>
+          <li><a href="/go-anything/es/flujo/" aria-current="page">Flujo</a></li>
+          <li><a href="/go-anything/es/pruebas/">Pruebas</a></li>
+          <li><a href="/go-anything/workflow/" lang="en" hreflang="en" data-language="en">English</a></li>
+          <li><a class="nav-gh" href="https://github.com/erwin-rs/go-anything">GitHub</a></li>
+        </ul>
+      </nav>
     </div>
   </header>
+
   <aside class="language-note" data-language-note hidden>
-    <div class="wrap">
+    <div class="container">
       <a href="/go-anything/workflow/" hreflang="en" lang="en">Read this page in English</a>
       <button type="button" data-language-dismiss>Seguir en español</button>
     </div>
   </aside>
+
   <main id="main">
-    <div class="scene">
-      <div class="wrap title">
+    <section class="page-hero">
+      <div class="container">
         <h1>Cómo migrar una aplicación a Go</h1>
         <p class="lede">Definí qué debe seguir funcionando. Tu agente hace el inventario del proyecto, identifica las dependencias y prepara pruebas que se puedan ejecutar en ambas versiones.</p>
       </div>
-    </div>
-    <section class="wrap section split ruled">
-      <div class="prose">
-        <h2>Armá el plan</h2>
-        <ol class="steps">
-          <li>Inventariá las rutas, los comandos, las tareas y las dependencias. Definí qué debe conservar el reemplazo y qué necesita para ejecutarse.</li>
-          <li>Creá <code>migration-app.json</code> con las unidades en orden, un manifiesto de casos por unidad y un manifiesto de integración obligatorio. Indicá las dependencias entre unidades con <code>depends_on</code>.</li>
-          <li>Capturá el comportamiento del original antes de hacer cambios. El agente consulta la documentación de la versión objetivo de Go, implementa el reemplazo, lo compila y lo prueba.</li>
-        </ol>
-        <p><a href="https://github.com/erwin-rs/go-anything/blob/v0.3.0/skills/go-anything/SKILL.md">SKILL.md</a> · <a href="https://go.dev/doc/toolchain">Versiones de Go</a> · <a href="https://go.dev/wiki/CodeReviewComments">Revisión de código en Go</a></p>
-      </div>
-      <figure><img class="art" src="/go-anything/assets/agent-vs-cli.webp" width="1200" height="800" alt="El agente consulta documentación y escribe, compila y prueba el port. La CLI captura ambas versiones, compara y falla si difieren." loading="lazy" decoding="async"><figcaption>El agente implementa el reemplazo y la CLI mide los casos.</figcaption></figure>
     </section>
-    <section class="surface">
-      <div class="wrap section-content split">
-        <div class="prose">
-          <h2>Compará las dos versiones</h2>
-          <p>Usá <code>app status</code> para ver la primera unidad pendiente. Cuando el reemplazo esté compilado, capturalo y usá <code>app gate</code> para comparar la evidencia de cada unidad y de la integración. <code>app verify</code> vuelve a capturar ambas versiones y ejecuta el gate cuando las dos están listas.</p>
-          <p>El gate devuelve 0 si los casos coinciden, 1 si encuentra diferencias y 2 si la evidencia es inválida, falta o está desactualizada.</p>
+
+    <section class="folio-sec folio-sec--compact">
+      <div class="container">
+        <div class="folio-inner" data-reveal>
+          <div class="folio-body">
+            <h2>Armá el plan</h2>
+            <div class="split-grid">
+              <div class="prose-stack">
+                <ol class="steps-list">
+                  <li><div>Inventariá las rutas, los comandos, las tareas y las dependencias. Definí qué debe conservar el reemplazo y qué necesita para ejecutarse.</div></li>
+                  <li><div>Creá <code>migration-app.json</code> con las unidades en orden, un manifiesto de casos por unidad y un manifiesto de integración obligatorio. Indicá las dependencias entre unidades con <code>depends_on</code>.</div></li>
+                  <li><div>Capturá el comportamiento del original antes de hacer cambios. El agente consulta la documentación de la versión objetivo de Go, implementa el reemplazo, lo compila y lo prueba.</div></li>
+                </ol>
+                <div class="inline-links">
+                  <a href="https://github.com/erwin-rs/go-anything/blob/v0.3.0/skills/go-anything/SKILL.md">SKILL.md</a>
+                  <a href="https://go.dev/doc/toolchain">Versiones de Go</a>
+                  <a href="https://go.dev/wiki/CodeReviewComments">Revisión de código en Go</a>
+                </div>
+              </div>
+              <div class="role-compare" aria-label="Responsabilidades del agente y de Go Anything CLI">
+                <div class="role-col">
+                  <h3>Agente de código</h3>
+                  <ul>
+                    <li>Consulta documentación vigente</li>
+                    <li>Implementa el port en Go</li>
+                    <li>Compila y corre pruebas</li>
+                  </ul>
+                </div>
+                <div class="role-col">
+                  <h3>Go Anything CLI</h3>
+                  <ul>
+                    <li>Captura ambas versiones</li>
+                    <li>Compara los casos registrados</li>
+                    <li>Falla ante cualquier diferencia</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="folio-rail" aria-hidden="true">
+            <span class="folio-num">01</span>
+            <span class="folio-name">Plan</span>
+          </div>
         </div>
-        <div>
-          <pre role="region" aria-label="Comandos para migrar una aplicación" tabindex="0"><code>go-anything inventory --root .
+      </div>
+    </section>
+
+    <section class="folio-band">
+      <div class="container">
+        <div class="folio-inner" data-reveal>
+          <div class="folio-body">
+            <h2>Compará las dos versiones</h2>
+            <div class="split-grid">
+              <div class="prose-stack">
+                <p>Usá <code>app status</code> para ver la primera unidad pendiente. Cuando el reemplazo esté compilado, capturalo y usá <code>app gate</code> para comparar la evidencia de cada unidad y de la integración. <code>app verify</code> vuelve a capturar ambas versiones y ejecuta el gate cuando las dos están listas.</p>
+                <p>El gate devuelve 0 si los casos coinciden, 1 si encuentra diferencias y 2 si la evidencia es inválida, falta o está desactualizada.</p>
+              </div>
+              <div class="code-well">
+                <pre role="region" aria-label="Comandos para migrar una aplicación" tabindex="0"><code>go-anything inventory --root .
 go-anything app status
 go-anything app capture --side baseline
 # El agente implementa, compila y prueba el reemplazo.
 go-anything app capture --side candidate
 go-anything app gate</code></pre>
+              </div>
+            </div>
+          </div>
+          <div class="folio-rail" aria-hidden="true">
+            <span class="folio-num">02</span>
+            <span class="folio-name">Comparar</span>
+          </div>
         </div>
       </div>
     </section>
-    <section class="wrap section split ruled">
-      <div>
-        <h2>Registrá secuencias HTTP</h2>
-        <p><code>probe-http</code> usa la biblioteca estándar de Go para iniciar un servidor local en loopback, ejecutar solicitudes en orden con cookies compartidas y registrar el código de estado, los encabezados seleccionados y el cuerpo exacto. El servidor informa el puerto en su primera línea de salida estándar.</p>
-        <p>Para verificar el renderizado, la accesibilidad y las interacciones, agregá pruebas en un navegador. Si tu objetivo es una app independiente, probá el binario en el entorno de destino sin el runtime original.</p>
-        <p><a href="/go-anything/es/pruebas/#notes-app">Reproducí el ejemplo de notas</a></p>
-      </div>
-      <div>
-        <h2>Migrá una sola unidad</h2>
-        <p>Para un comando, una biblioteca o un servicio, prepará un <code>migration.json</code>. Usá <code>capture --side baseline</code> y <code>capture --side candidate</code> para registrar ambos lados, y <code>gate</code> para compararlos.</p>
+
+    <section class="folio-sec">
+      <div class="container">
+        <div class="folio-inner" data-reveal>
+          <div class="folio-body">
+            <div class="split-grid">
+              <div class="prose-stack">
+                <h2>Registrá secuencias HTTP</h2>
+                <p><code>probe-http</code> usa la biblioteca estándar de Go para iniciar un servidor local en loopback, ejecutar solicitudes en orden con cookies compartidas y registrar el código de estado, los encabezados seleccionados y el cuerpo exacto. El servidor informa el puerto en su primera línea de salida estándar.</p>
+                <p>Para verificar el renderizado, la accesibilidad y las interacciones, agregá pruebas en un navegador. Si tu objetivo es una app independiente, probá el binario en el entorno de destino sin el runtime original.</p>
+                <div class="inline-links">
+                  <a href="/go-anything/es/pruebas/#notes-app">Reproducí el ejemplo de notas</a>
+                </div>
+              </div>
+              <div class="prose-stack">
+                <h2>Migrá una sola unidad</h2>
+                <p>Para un comando, una biblioteca o un servicio, prepará un <code>migration.json</code>. Usá <code>capture --side baseline</code> y <code>capture --side candidate</code> para registrar ambos lados, y <code>gate</code> para compararlos.</p>
+              </div>
+            </div>
+          </div>
+          <div class="folio-rail" aria-hidden="true">
+            <span class="folio-num">03</span>
+            <span class="folio-name">Pruebas HTTP</span>
+          </div>
+        </div>
       </div>
     </section>
-    <section class="wrap section prose ruled">
-      <h2>Usá MCP si tu agente lo prefiere</h2>
-      <pre role="region" aria-label="Iniciar el servidor MCP" tabindex="0"><code>go-anything mcp --root /absolute/path/to/project</code></pre>
-      <p>El servidor expone la guía, el inventario, la comparación y el gate. Habilitá la captura con <code>--allow-exec</code> para un proyecto de confianza.</p>
+
+    <section class="folio-sec folio-sec--wide">
+      <div class="container">
+        <div class="folio-inner" data-reveal>
+          <div class="folio-body">
+            <h2>Usá MCP si tu agente lo prefiere</h2>
+            <div class="split-grid">
+              <div class="prose-stack">
+                <p>El servidor expone la guía, el inventario, la comparación y el gate. Habilitá la captura con <code>--allow-exec</code> para un proyecto de confianza.</p>
+              </div>
+              <div class="code-well">
+                <pre role="region" aria-label="Iniciar el servidor MCP" tabindex="0"><code>go-anything mcp --root /absolute/path/to/project</code></pre>
+              </div>
+            </div>
+          </div>
+          <div class="folio-rail" aria-hidden="true">
+            <span class="folio-num">04</span>
+            <span class="folio-name">MCP</span>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
-  <footer class="foot"><div class="wrap">
-    <p><a href="https://github.com/erwin-rs/go-anything">erwin-rs/go-anything</a> · <a href="https://github.com/erwin-rs/go-anything/blob/main/LICENSE">MIT</a></p>
-    <ul class="navlist"><li><a href="/go-anything/llms.txt">Índice para agentes</a></li><li><a href="/go-anything/sitemap.xml">Mapa del sitio</a></li><li><a href="https://github.com/erwin-rs/go-anything/blob/main/docs/assets/ARTWORK.md">Créditos de imágenes</a></li></ul>
-  </div></footer>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-meta">
+        <a href="https://github.com/erwin-rs/go-anything">erwin-rs/go-anything</a>
+        <a href="https://github.com/erwin-rs/go-anything/blob/main/LICENSE">MIT</a>
+      </div>
+      <ul class="footer-links">
+        <li><a href="/go-anything/llms.txt">Índice para agentes</a></li>
+        <li><a href="/go-anything/sitemap.xml">Mapa del sitio</a></li>
+        <li><a href="https://github.com/erwin-rs/go-anything/blob/main/docs/assets/ARTWORK.md">Créditos de ilustraciones</a></li>
+      </ul>
+    </div>
+  </footer>
 </body>
 </html>
