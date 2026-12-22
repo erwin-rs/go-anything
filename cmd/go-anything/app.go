@@ -80,11 +80,13 @@ func runApp(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	return writeResult(stdout, stderr, command, result, code)
 }
 
-const httpProbeUsage = `Usage: go-anything probe-http -- <server> [args...]
+const httpProbeUsage = `Usage: go-anything probe-http [options] [-- <server> [args...]]
 
-Read a JSON request sequence from stdin. The trusted server must bind
-127.0.0.1 and print its ephemeral port on the first line of stdout.
-Print response observations with status, selected headers, and Base64 body.
+Read a JSON request sequence from stdin. Supports standard loopback servers
+(PORT/SERVER_PORT injection via --port-env/--ready, {port} argv replacement,
+external loopback --url, or legacy stdout-port handshake).
+Print response observations with status, selected headers, and Base64 body (or
+body_sha256 for large assets).
 `
 
 func runHTTPProbe(ctx context.Context, args []string, stdout, stderr io.Writer) int {
@@ -92,10 +94,41 @@ func runHTTPProbe(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		_, _ = io.WriteString(stdout, httpProbeUsage)
 		return 0
 	}
-	if args[0] != "--" || len(args) < 2 {
+	flagArgs := args
+	var cmdArgs []string
+	for i, a := range args {
+		if a == "--" {
+			flagArgs = args[:i]
+			cmdArgs = args[i+1:]
+			break
+		}
+	}
+
+	flags := flag.NewFlagSet("probe-http", flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	var opts migrate.ProbeHTTPOptions
+	flags.StringVar(&opts.BaseURL, "url", "", "probe an already-running loopback server URL")
+	flags.StringVar(&opts.PortEnv, "port-env", "", "inject an allocated loopback port into this env var (plus PORT and SERVER_PORT)")
+	flags.StringVar(&opts.ReadyPath, "ready", "", "poll this HTTP path until the server is ready (e.g. /up)")
+	flags.IntVar(&opts.ReadyTimeoutMS, "ready-timeout", 0, "readiness timeout in milliseconds (default 10000)")
+	flags.IntVar(&opts.MaxBodyBytes, "max-body", 0, "maximum cumulative response body bytes across the sequence")
+	flags.IntVar(&opts.HashOverBytes, "hash-over", 0, "record body_sha256 instead of raw bytes when a response body exceeds this size")
+	if err := flags.Parse(flagArgs); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			_, _ = io.WriteString(stdout, httpProbeUsage)
+			flags.SetOutput(stdout)
+			flags.PrintDefaults()
+			return 0
+		}
+		return fail(stderr, "probe-http", err)
+	}
+	if flags.NArg() > 0 {
 		return fail(stderr, "probe-http", errors.New("expected a server command after --"))
 	}
-	if err := migrate.ProbeHTTP(ctx, args[1:], os.Stdin, stdout, stderr); err != nil {
+	if opts.BaseURL == "" && len(cmdArgs) == 0 {
+		return fail(stderr, "probe-http", errors.New("expected a server command after -- or --url"))
+	}
+	if err := migrate.ProbeHTTPWithOptions(ctx, cmdArgs, opts, os.Stdin, stdout, stderr); err != nil {
 		return fail(stderr, "probe-http", err)
 	}
 	return 0

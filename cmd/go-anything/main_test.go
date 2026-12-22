@@ -267,7 +267,7 @@ func assertTools(t *testing.T, session *mcp.ClientSession, ctx context.Context, 
 			t.Fatalf("unexpected tool metadata for %s: %+v", tool.Name, tool)
 		}
 	}
-	want := []string{"app_gate", "app_status", "compare", "gate", "inventory"}
+	want := []string{"app_gate", "app_status", "compare", "contract", "diff", "gate", "inventory"}
 	if allowExec {
 		want = append(want, "app_capture", "app_verify", "capture")
 	}

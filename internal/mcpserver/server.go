@@ -25,6 +25,12 @@ type manifestArgs struct {
 	Manifest string `json:"manifest"`
 }
 
+type diffArgs struct {
+	manifestArgs
+	Redact bool   `json:"redact,omitzero"`
+	CaseID string `json:"case,omitempty"`
+}
+
 type captureArgs struct {
 	manifestArgs
 	Side string `json:"side"`
@@ -123,6 +129,42 @@ func NewServer(ctx context.Context, root, version string, allowExec bool) (*mcp.
 		InputSchema: manifestSchema,
 		Annotations: readOnly,
 	}, compare)
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "diff",
+		Description: "Inspect structured diffs, JSONPath mismatches, HTTP diffs, and root-cause groups for a unit.",
+		InputSchema: json.RawMessage(`{
+			"type":"object",
+			"additionalProperties":false,
+			"properties":{
+				` + manifestProperty + `,
+				"redact":{"type":"boolean","description":"Redact raw values and show shapes/hashes only"},
+				"case":{"type":"string","minLength":1,"description":"Filter to a single case ID"}
+			}
+		}`),
+		Annotations: readOnly,
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, args diffArgs) (*mcp.CallToolResult, migrate.Comparison, error) {
+		if err := checkRoot(); err != nil {
+			return nil, migrate.Comparison{}, err
+		}
+		result, err := migrate.CompareWithOptions(ctx, path, args.Manifest, migrate.CompareOptions{
+			IncludeDiffs: true,
+			Redact:       args.Redact,
+			CaseID:       args.CaseID,
+		})
+		return nil, result, err
+	})
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "contract",
+		Description: "Compute and inspect the canonical SHA-256 baseline contract digest for a unit.",
+		InputSchema: manifestSchema,
+		Annotations: readOnly,
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, args manifestArgs) (*mcp.CallToolResult, migrate.ContractReport, error) {
+		if err := checkRoot(); err != nil {
+			return nil, migrate.ContractReport{}, err
+		}
+		result, err := migrate.ComputeContract(ctx, path, args.Manifest)
+		return nil, result, err
+	})
 
 	executes := &mcp.ToolAnnotations{
 		ReadOnlyHint:    false,

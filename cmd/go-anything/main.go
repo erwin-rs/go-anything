@@ -44,7 +44,9 @@ Commands:
   inventory  List source languages and project markers.
   capture    Run the baseline or candidate cases and write evidence.
   compare    Compare validated evidence and report any differences.
+  diff       Inspect structured mismatches, root-cause groups, and unified diffs.
   gate       Require matching evidence (0 ready, 1 mismatch, 2 error).
+  contract   Compute, lock (--write), or verify (--check) the baseline contract digest.
   mcp        Serve migration tools over MCP stdio.
   version    Print the version. Also available as --version.
   help       Show help for a command. Also available as --help.
@@ -88,27 +90,34 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		return runHTTPProbe(ctx, args, stdout, stderr)
 	case "--version":
 		command = "version"
-	case "inventory", "capture", "compare", "gate", "mcp", "skill", "version":
+	case "inventory", "capture", "compare", "diff", "gate", "contract", "mcp", "skill", "version":
 	default:
 		return fail(stderr, "", fmt.Errorf("unknown command %q (see go-anything --help)", command))
 	}
 
 	flags := flag.NewFlagSet(command, flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
-	var root, manifest, side string
-	var allowExec bool
+	var root, manifest, side, caseID, checkSHA string
+	var allowExec, redact, writeLock bool
 	hasRoot := command != "version" && command != "skill"
 	if hasRoot {
 		flags.StringVar(&root, "root", ".", "project root directory")
 	}
 	switch command {
-	case "capture", "compare", "gate":
+	case "capture", "compare", "diff", "gate", "contract":
 		flags.StringVar(&manifest, "manifest", "migration.json", "manifest path relative to the project root")
 	case "mcp":
 		flags.BoolVar(&allowExec, "allow-exec", false, "enable capture of trusted manifests (runs commands and writes evidence)")
 	}
-	if command == "capture" {
+	switch command {
+	case "capture":
 		flags.StringVar(&side, "side", "", "capture side (required, baseline or candidate)")
+	case "compare", "diff":
+		flags.BoolVar(&redact, "redact", false, "redact raw payloads and show shapes and hashes only")
+		flags.StringVar(&caseID, "case", "", "filter output to a single case ID")
+	case "contract":
+		flags.BoolVar(&writeLock, "write", false, "write contract.lock.json for the captured baseline")
+		flags.StringVar(&checkSHA, "check", "", "verify current contract matches an expected SHA-256 digest")
 	}
 	if err := flags.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -148,12 +157,27 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 			return fail(stderr, command, errors.New("--side must be baseline or candidate"))
 		}
 		result, err = migrate.Capture(ctx, root, manifest, side)
-	case "compare", "gate":
+	case "compare", "diff", "gate":
 		var comparison migrate.Comparison
-		comparison, err = migrate.Compare(ctx, root, manifest)
+		comparison, err = migrate.CompareWithOptions(ctx, root, manifest, migrate.CompareOptions{
+			IncludeDiffs: true,
+			Redact:       redact,
+			CaseID:       caseID,
+		})
 		result = comparison
 		if command == "gate" && !comparison.Ready {
 			status = 1
+		}
+	case "contract":
+		switch {
+		case writeLock && checkSHA != "":
+			return fail(stderr, command, errors.New("cannot combine --write and --check"))
+		case writeLock:
+			result, err = migrate.WriteContract(ctx, root, manifest)
+		case checkSHA != "":
+			result, err = migrate.CheckContract(ctx, root, manifest, checkSHA)
+		default:
+			result, err = migrate.ComputeContract(ctx, root, manifest)
 		}
 	}
 	if err != nil {

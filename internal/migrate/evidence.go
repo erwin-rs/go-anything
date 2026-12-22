@@ -3,7 +3,6 @@
 package migrate
 
 import (
-	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/base64"
@@ -41,14 +40,17 @@ type CaptureCase struct {
 
 // Comparison reports behavioral equivalence for the cases named by a manifest.
 type Comparison struct {
-	Unit  string           `json:"unit"`
-	Ready bool             `json:"ready"`
-	Cases []CaseComparison `json:"cases"`
+	Unit        string           `json:"unit"`
+	Ready       bool             `json:"ready"`
+	Normalizers []string         `json:"normalizers,omitempty"`
+	Cases       []CaseComparison `json:"cases"`
+	Groups      []MismatchGroup  `json:"groups,omitempty"`
 }
 
 type CaseComparison struct {
-	ID         string   `json:"id"`
-	Mismatches []string `json:"mismatches,omitempty"`
+	ID         string       `json:"id"`
+	Mismatches []string     `json:"mismatches,omitempty"`
+	Diffs      []StreamDiff `json:"diffs,omitempty"`
 }
 
 type evidence struct {
@@ -139,16 +141,20 @@ func captureManifest(ctx context.Context, project *os.Root, manifestPath string,
 		Unit: m.Unit, Side: side, Evidence: evidenceDir + "/" + m.Unit + "/" + side + ".json",
 		Cases: make([]CaptureCase, 0, len(m.Cases)),
 	}
+	streamLimit := m.streamLimit()
 	for i, s := range m.Cases {
-		first, err := observe(ctx, project, s, side, commands[i], executables[i])
+		norm := m.Normalize.merge(s.Normalize)
+		first, err := observe(ctx, project, s, side, commands[i], executables[i], streamLimit)
 		if err != nil {
 			return CaptureResult{}, fmt.Errorf("case %q %s run 1: %w", s.ID, side, err)
 		}
-		second, err := observe(ctx, project, s, side, commands[i], executables[i])
+		second, err := observe(ctx, project, s, side, commands[i], executables[i], streamLimit)
 		if err != nil {
 			return CaptureResult{}, fmt.Errorf("case %q %s run 2: %w", s.ID, side, err)
 		}
-		if first.exitCode != second.exitCode || !bytes.Equal(first.stdout, second.stdout) || !bytes.Equal(first.stderr, second.stderr) {
+		if first.exitCode != second.exitCode ||
+			!streamsEqualNormalized(first.stdout, second.stdout, norm) ||
+			!streamsEqualNormalized(first.stderr, second.stderr, norm) {
 			return CaptureResult{}, fmt.Errorf("case %q %s produced unstable outcomes", s.ID, side)
 		}
 		if s.ExpectedExitCode != nil && first.exitCode != *s.ExpectedExitCode {
@@ -184,8 +190,13 @@ func captureManifest(ctx context.Context, project *os.Root, manifestPath string,
 }
 
 // Compare validates both artifacts and their current inputs before comparing
-// ordered, byte-exact outcomes.
+// ordered outcomes with actionable diffs on mismatches.
 func Compare(ctx context.Context, root, manifestPath string) (Comparison, error) {
+	return CompareWithOptions(ctx, root, manifestPath, CompareOptions{IncludeDiffs: true})
+}
+
+// CompareWithOptions runs Compare with fine-grained diff, redaction, and case filtering.
+func CompareWithOptions(ctx context.Context, root, manifestPath string, opts CompareOptions) (Comparison, error) {
 	if err := ctx.Err(); err != nil {
 		return Comparison{}, err
 	}
@@ -202,10 +213,14 @@ func Compare(ctx context.Context, root, manifestPath string) (Comparison, error)
 	if err != nil {
 		return Comparison{}, err
 	}
-	return compareManifest(ctx, project, manifestPath, m, manifestHash)
+	return compareManifestWithOptions(ctx, project, manifestPath, m, manifestHash, opts)
 }
 
 func compareManifest(ctx context.Context, project *os.Root, manifestPath string, m manifest, manifestHash string) (Comparison, error) {
+	return compareManifestWithOptions(ctx, project, manifestPath, m, manifestHash, CompareOptions{IncludeDiffs: true})
+}
+
+func compareManifestWithOptions(ctx context.Context, project *os.Root, manifestPath string, m manifest, manifestHash string, opts CompareOptions) (Comparison, error) {
 	dir, err := openEvidenceDir(project, m.Unit, false)
 	if err != nil {
 		return Comparison{}, fmt.Errorf("evidence for %q: %w", m.Unit, err)
@@ -219,25 +234,77 @@ func compareManifest(ctx context.Context, project *os.Root, manifestPath string,
 	if err != nil {
 		return Comparison{}, fmt.Errorf("candidate evidence: %w", err)
 	}
+	if err := verifyOptionalContractLock(dir, m, manifestHash, baseline); err != nil {
+		return Comparison{}, err
+	}
 	if err := verifyCurrentInputs(ctx, project, m, baseline, candidate); err != nil {
 		return Comparison{}, err
 	}
 
-	comparison := Comparison{Unit: m.Unit, Ready: true, Cases: make([]CaseComparison, 0, len(m.Cases))}
+	comparison := Comparison{
+		Unit:        m.Unit,
+		Ready:       true,
+		Normalizers: m.Normalize.Summary(),
+		Cases:       make([]CaseComparison, 0, len(m.Cases)),
+	}
+	foundCase := opts.CaseID == ""
 	for i, left := range baseline.Cases {
 		right := candidate.Cases[i]
-		result := CaseComparison{ID: left.ID}
-		if *left.Stdout != *right.Stdout {
-			result.Mismatches = append(result.Mismatches, "stdout")
+		if opts.CaseID != "" && left.ID != opts.CaseID {
+			continue
 		}
-		if *left.Stderr != *right.Stderr {
+		foundCase = true
+		norm := m.Normalize.merge(m.Cases[i].Normalize)
+		leftOut, err := base64.StdEncoding.Strict().DecodeString(*left.Stdout)
+		if err != nil {
+			return Comparison{}, fmt.Errorf("decode baseline stdout for %q: %w", left.ID, err)
+		}
+		rightOut, err := base64.StdEncoding.Strict().DecodeString(*right.Stdout)
+		if err != nil {
+			return Comparison{}, fmt.Errorf("decode candidate stdout for %q: %w", right.ID, err)
+		}
+		leftErr, err := base64.StdEncoding.Strict().DecodeString(*left.Stderr)
+		if err != nil {
+			return Comparison{}, fmt.Errorf("decode baseline stderr for %q: %w", left.ID, err)
+		}
+		rightErr, err := base64.StdEncoding.Strict().DecodeString(*right.Stderr)
+		if err != nil {
+			return Comparison{}, fmt.Errorf("decode candidate stderr for %q: %w", right.ID, err)
+		}
+		result := CaseComparison{ID: left.ID}
+		if !streamsEqualNormalized(leftOut, rightOut, norm) {
+			result.Mismatches = append(result.Mismatches, "stdout")
+			if opts.IncludeDiffs {
+				result.Diffs = append(result.Diffs, buildStreamDiff("stdout", leftOut, rightOut, norm, opts.Redact))
+			}
+		}
+		if !streamsEqualNormalized(leftErr, rightErr, norm) {
 			result.Mismatches = append(result.Mismatches, "stderr")
+			if opts.IncludeDiffs {
+				result.Diffs = append(result.Diffs, buildStreamDiff("stderr", leftErr, rightErr, norm, opts.Redact))
+			}
 		}
 		if *left.ExitCode != *right.ExitCode {
 			result.Mismatches = append(result.Mismatches, "exit_code")
+			if opts.IncludeDiffs {
+				result.Diffs = append(result.Diffs, StreamDiff{
+					Stream:        "exit_code",
+					Kind:          "exit_code",
+					RootCause:     "exit_code",
+					Summary:       fmt.Sprintf("exit code %d vs %d", *left.ExitCode, *right.ExitCode),
+					BaselineExit:  new(*left.ExitCode),
+					CandidateExit: new(*right.ExitCode),
+				})
+			}
 		}
 		comparison.Ready = comparison.Ready && len(result.Mismatches) == 0
 		comparison.Cases = append(comparison.Cases, result)
+	}
+	if !foundCase {
+		return Comparison{}, fmt.Errorf("case %q not found in unit %q", opts.CaseID, m.Unit)
+	}
+	if opts.IncludeDiffs {
+		comparison.Groups = groupMismatches(comparison.Cases)
 	}
 	for _, artifact := range []evidence{baseline, candidate} {
 		if err := verifyCasePaths(project, m, artifact); err != nil {
@@ -288,7 +355,7 @@ func readEvidence(dir *os.Root, m manifest, manifestHash, side string) (evidence
 			return artifact, fmt.Errorf("evidence case %d must be %q", i+1, scenario.ID)
 		}
 		if recorded.ExitCode == nil || *recorded.ExitCode < 0 ||
-			!validStream(recorded.Stdout) || !validStream(recorded.Stderr) {
+			!validStream(recorded.Stdout, m.streamLimit()) || !validStream(recorded.Stderr, m.streamLimit()) {
 			return artifact, fmt.Errorf("case %q has an invalid or incomplete outcome", recorded.ID)
 		}
 		if scenario.ExpectedExitCode != nil && *recorded.ExitCode != *scenario.ExpectedExitCode {
@@ -393,13 +460,13 @@ func validDigest(value string) bool {
 	return err == nil
 }
 
-func validStream(value *string) bool {
-	if value == nil || len(*value) > base64.StdEncoding.EncodedLen(maxStreamBytes) ||
+func validStream(value *string, limit int) bool {
+	if value == nil || len(*value) > base64.StdEncoding.EncodedLen(limit) ||
 		strings.ContainsAny(*value, "\r\n") {
 		return false
 	}
 	data, err := base64.StdEncoding.Strict().DecodeString(*value)
-	return err == nil && len(data) <= maxStreamBytes
+	return err == nil && len(data) <= limit
 }
 
 func openEvidenceDir(root *os.Root, unit string, create bool) (*os.Root, error) {
@@ -478,7 +545,11 @@ func publishEvidence(ctx context.Context, project *os.Root, artifact evidence) e
 		return err
 	}
 	defer dir.Close()
-	name := ".capture-" + rand.Text()
+	return writeAtomic(dir, artifact.Side+".json", data)
+}
+
+func writeAtomic(dir *os.Root, target string, data []byte) error {
+	name := ".tmp-" + rand.Text()
 	file, err := dir.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 	if err != nil {
 		return err
@@ -491,8 +562,5 @@ func publishEvidence(ctx context.Context, project *os.Root, artifact evidence) e
 	if err := errors.Join(writeErr, file.Close()); err != nil {
 		return err
 	}
-	if err := ctx.Err(); err != nil {
-		return err
-	}
-	return dir.Rename(name, artifact.Side+".json")
+	return dir.Rename(name, target)
 }

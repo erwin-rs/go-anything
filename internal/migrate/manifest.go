@@ -22,28 +22,50 @@ import (
 
 const (
 	manifestVersion    = 1
+	manifestVersionV2  = 2
 	maxCases           = 64
+	maxCasesV2         = 256
 	maxManifestBytes   = 1 << 20
 	maxInputFiles      = 256
 	maxInputBytes      = 64 << 20
 	maxInputTotalBytes = 256 << 20
 	defaultTimeoutMS   = 5000
 	maxTimeoutMS       = 60_000
+	maxTimeoutMSV2     = 300_000
+	maxStreamBytesV2   = 4 << 20
 )
 
 type manifest struct {
-	Version int        `json:"version"`
-	Unit    string     `json:"unit"`
-	Cases   []scenario `json:"cases"`
+	Version        int           `json:"version"`
+	Unit           string        `json:"unit"`
+	MaxStreamBytes int           `json:"max_stream_bytes,omitzero"`
+	Normalize      NormalizeSpec `json:"normalize,omitzero"`
+	Cases          []scenario    `json:"cases"`
+}
+
+func (m manifest) streamLimit() int {
+	if m.MaxStreamBytes > 0 {
+		return m.MaxStreamBytes
+	}
+	return maxStreamBytes
 }
 
 type scenario struct {
-	ID               string      `json:"id"`
-	Stdin            string      `json:"stdin,omitempty"`
-	TimeoutMS        *int        `json:"timeout_ms,omitempty"`
-	ExpectedExitCode *int        `json:"expected_exit_code,omitempty"`
-	Baseline         commandSpec `json:"baseline"`
-	Candidate        commandSpec `json:"candidate"`
+	ID               string         `json:"id"`
+	Stdin            string         `json:"stdin,omitempty"`
+	StdinBase64      []byte         `json:"stdin_base64,omitempty"`
+	TimeoutMS        *int           `json:"timeout_ms,omitempty"`
+	ExpectedExitCode *int           `json:"expected_exit_code,omitempty"`
+	Normalize        *NormalizeSpec `json:"normalize,omitempty"`
+	Baseline         commandSpec    `json:"baseline"`
+	Candidate        commandSpec    `json:"candidate"`
+}
+
+func (s scenario) stdinBytes() []byte {
+	if s.StdinBase64 != nil {
+		return s.StdinBase64
+	}
+	return []byte(s.Stdin)
 }
 
 func (s scenario) timeout() time.Duration {
@@ -61,11 +83,18 @@ func (s scenario) command(side string) commandSpec {
 }
 
 type commandSpec struct {
-	Argv   []string `json:"argv"`
-	Dir    string   `json:"dir,omitempty"`
-	Inputs []string `json:"inputs,omitempty"`
+	Argv     []string          `json:"argv"`
+	Dir      string            `json:"dir,omitempty"`
+	Env      map[string]string `json:"env,omitempty"`
+	Inputs   []string          `json:"inputs,omitempty"`
+	Setup    *commandSpec      `json:"setup,omitempty"`
+	Teardown *commandSpec      `json:"teardown,omitempty"`
 
 	explicitExecutable bool
+}
+
+var manifestMapFields = map[string]bool{
+	"env": true,
 }
 
 func loadManifest(root *os.Root, name string) (manifest, string, error) {
@@ -74,17 +103,34 @@ func loadManifest(root *os.Root, name string) (manifest, string, error) {
 	if err != nil {
 		return m, "", fmt.Errorf("manifest %q: %w", name, err)
 	}
-	if err := decodeStrict(data, &m); err != nil {
+	if err := decodeStrictWithMaps(data, &m, manifestMapFields); err != nil {
 		return m, "", fmt.Errorf("manifest %q: %w", name, err)
 	}
-	if m.Version != manifestVersion {
-		return m, "", fmt.Errorf("manifest version must be %d", manifestVersion)
+	if m.Version != manifestVersion && m.Version != manifestVersionV2 {
+		return m, "", fmt.Errorf("manifest version must be %d or %d", manifestVersion, manifestVersionV2)
+	}
+	if m.Version == manifestVersion {
+		if m.MaxStreamBytes != 0 || !m.Normalize.isEmpty() {
+			return m, "", errors.New("max_stream_bytes and normalize require manifest version 2")
+		}
+	}
+	if m.MaxStreamBytes < 0 || m.MaxStreamBytes > maxStreamBytesV2 {
+		return m, "", fmt.Errorf("max_stream_bytes must be between 1 and %d", maxStreamBytesV2)
+	}
+	if err := m.Normalize.validate(); err != nil {
+		return m, "", err
 	}
 	if !validID(m.Unit) {
 		return m, "", fmt.Errorf("invalid unit ID %q", m.Unit)
 	}
-	if len(m.Cases) == 0 || len(m.Cases) > maxCases {
-		return m, "", fmt.Errorf("manifest must contain 1 to %d cases", maxCases)
+	caseCap := maxCases
+	timeoutCap := maxTimeoutMS
+	if m.Version == manifestVersionV2 {
+		caseCap = maxCasesV2
+		timeoutCap = maxTimeoutMSV2
+	}
+	if len(m.Cases) == 0 || len(m.Cases) > caseCap {
+		return m, "", fmt.Errorf("manifest must contain 1 to %d cases", caseCap)
 	}
 
 	seen := make(map[string]bool, len(m.Cases))
@@ -97,29 +143,61 @@ func loadManifest(root *os.Root, name string) (manifest, string, error) {
 			return m, "", fmt.Errorf("duplicate case ID %q", s.ID)
 		}
 		seen[s.ID] = true
-		if s.TimeoutMS != nil && (*s.TimeoutMS < 1 || *s.TimeoutMS > maxTimeoutMS) {
-			return m, "", fmt.Errorf("case %q: timeout_ms must be between 1 and %d", s.ID, maxTimeoutMS)
+		if s.Stdin != "" && s.StdinBase64 != nil {
+			return m, "", fmt.Errorf("case %q: use only one of stdin and stdin_base64", s.ID)
+		}
+		if m.Version == manifestVersion && (s.StdinBase64 != nil || s.Normalize != nil) {
+			return m, "", fmt.Errorf("case %q: stdin_base64 and normalize require manifest version 2", s.ID)
+		}
+		if s.Normalize != nil {
+			if err := s.Normalize.validate(); err != nil {
+				return m, "", fmt.Errorf("case %q: %w", s.ID, err)
+			}
+		}
+		if s.TimeoutMS != nil && (*s.TimeoutMS < 1 || *s.TimeoutMS > timeoutCap) {
+			return m, "", fmt.Errorf("case %q: timeout_ms must be between 1 and %d", s.ID, timeoutCap)
 		}
 		if s.ExpectedExitCode != nil && *s.ExpectedExitCode < 0 {
 			return m, "", fmt.Errorf("case %q: expected_exit_code must be nonnegative", s.ID)
 		}
-		if err := s.Baseline.validate(root); err != nil {
+		if err := s.Baseline.validate(root, m.Version, 0); err != nil {
 			return m, "", fmt.Errorf("case %q baseline: %w", s.ID, err)
 		}
-		if err := s.Candidate.validate(root); err != nil {
+		if err := s.Candidate.validate(root, m.Version, 0); err != nil {
 			return m, "", fmt.Errorf("case %q candidate: %w", s.ID, err)
 		}
 	}
 	return m, digest(data), nil
 }
 
-func (c *commandSpec) validate(root *os.Root) error {
+func (c *commandSpec) validate(root *os.Root, version, hookDepth int) error {
 	if len(c.Argv) == 0 || c.Argv[0] == "" || c.Argv[0] == "." || c.Argv[0] == ".." {
 		return errors.New("argv must start with an executable name or a local executable path")
 	}
 	for _, arg := range c.Argv {
 		if strings.ContainsRune(arg, 0) {
 			return errors.New("argv contains a NUL byte")
+		}
+	}
+	if version == manifestVersion && (len(c.Env) > 0 || c.Setup != nil || c.Teardown != nil) {
+		return errors.New("env, setup, and teardown require manifest version 2")
+	}
+	for k, v := range c.Env {
+		if k == "" || strings.ContainsAny(k, "=\x00") || strings.ContainsRune(v, 0) {
+			return fmt.Errorf("invalid env variable %q", k)
+		}
+	}
+	if hookDepth > 0 && (c.Setup != nil || c.Teardown != nil) {
+		return errors.New("setup/teardown hooks cannot declare nested hooks")
+	}
+	if c.Setup != nil {
+		if err := c.Setup.validate(root, version, hookDepth+1); err != nil {
+			return fmt.Errorf("setup: %w", err)
+		}
+	}
+	if c.Teardown != nil {
+		if err := c.Teardown.validate(root, version, hookDepth+1); err != nil {
+			return fmt.Errorf("teardown: %w", err)
 		}
 	}
 	dir, err := localPath(cmp.Or(c.Dir, "."))

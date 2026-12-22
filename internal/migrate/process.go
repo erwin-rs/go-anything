@@ -1,15 +1,18 @@
 package migrate
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -126,12 +129,71 @@ func resolvedPath(root *os.Root, name string, directory bool) (string, os.FileIn
 	return relative, info, nil
 }
 
-func observe(ctx context.Context, root *os.Root, input scenario, side string, paths projectPaths, executable string) (observation, error) {
+func runHook(ctx context.Context, root *os.Root, hook *commandSpec, timeout time.Duration) error {
+	if hook == nil {
+		return nil
+	}
+	paths, err := hook.resolveProjectPaths(root)
+	if err != nil {
+		return err
+	}
+	executable, err := hook.launchExecutable(root, paths)
+	if err != nil {
+		return err
+	}
+	deadline, stop := context.WithTimeout(ctx, timeout)
+	defer stop()
+	cmd := exec.CommandContext(deadline, executable, hook.Argv[1:]...)
+	cmd.Args[0] = hook.Argv[0]
+	cmd.Dir = filepath.Join(root.Name(), filepath.FromSlash(paths.Dir))
+	cmd.Env = mergedEnv(hook.Env)
+	cmd.WaitDelay = 250 * time.Millisecond
+	configureProcessGroup(cmd)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("%w: %s", err, truncateStr(strings.TrimSpace(string(out)), 240))
+	}
+	return nil
+}
+
+func mergedEnv(overrides map[string]string) []string {
+	if len(overrides) == 0 {
+		return nil
+	}
+	base := os.Environ()
+	index := make(map[string]int, len(base))
+	for i, kv := range base {
+		if k, _, ok := strings.Cut(kv, "="); ok {
+			index[k] = i
+		}
+	}
+	out := slices.Clone(base)
+	for _, k := range slices.Sorted(maps.Keys(overrides)) {
+		entry := k + "=" + overrides[k]
+		if pos, exists := index[k]; exists {
+			out[pos] = entry
+		} else {
+			index[k] = len(out)
+			out = append(out, entry)
+		}
+	}
+	return out
+}
+
+func observe(ctx context.Context, root *os.Root, input scenario, side string, paths projectPaths, executable string, streamLimit int) (observation, error) {
 	var result observation
 	spec := input.command(side)
 	if err := spec.verifyPaths(root, paths); err != nil {
 		return result, err
 	}
+	if err := runHook(ctx, root, spec.Setup, input.timeout()); err != nil {
+		return result, fmt.Errorf("setup hook: %w", err)
+	}
+	var teardownErr error
+	defer func() {
+		if spec.Teardown != nil {
+			teardownErr = runHook(ctx, root, spec.Teardown, input.timeout())
+		}
+	}()
 
 	deadline, stop := context.WithTimeout(ctx, input.timeout())
 	defer stop()
@@ -140,8 +202,10 @@ func observe(ctx context.Context, root *os.Root, input scenario, side string, pa
 	cmd := exec.CommandContext(runCtx, executable, spec.Argv[1:]...)
 	cmd.Args[0] = spec.Argv[0]
 	cmd.Dir = filepath.Join(root.Name(), filepath.FromSlash(paths.Dir))
-	cmd.Stdin = strings.NewReader(input.Stdin)
+	cmd.Env = mergedEnv(spec.Env)
+	cmd.Stdin = bytes.NewReader(input.stdinBytes())
 	cmd.WaitDelay = 250 * time.Millisecond
+	configureProcessGroup(cmd)
 
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
@@ -168,10 +232,17 @@ func observe(ctx context.Context, root *os.Root, input scenario, side string, pa
 	})
 	defer stopClosing()
 	var readers sync.WaitGroup
-	readers.Go(func() { result.stdout = readStream(stdout, "stdout", cancel) })
-	readers.Go(func() { result.stderr = readStream(stderr, "stderr", cancel) })
+	readers.Go(func() { result.stdout = readStream(stdout, "stdout", streamLimit, cancel) })
+	readers.Go(func() { result.stderr = readStream(stderr, "stderr", streamLimit, cancel) })
 	readers.Wait()
 	err = cmd.Wait()
+	if spec.Teardown != nil {
+		if tErr := runHook(ctx, root, spec.Teardown, input.timeout()); tErr != nil && err == nil {
+			return result, fmt.Errorf("teardown hook: %w", tErr)
+		}
+		spec.Teardown = nil
+	}
+	_ = teardownErr
 	if cause := context.Cause(runCtx); cause != nil {
 		return result, cause
 	}
@@ -185,12 +256,12 @@ func observe(ctx context.Context, root *os.Root, input scenario, side string, pa
 	return result, fmt.Errorf("process: %w", err)
 }
 
-func readStream(reader io.Reader, name string, cancel context.CancelCauseFunc) []byte {
-	data, err := io.ReadAll(io.LimitReader(reader, maxStreamBytes+1))
+func readStream(reader io.Reader, name string, limit int, cancel context.CancelCauseFunc) []byte {
+	data, err := io.ReadAll(io.LimitReader(reader, int64(limit)+1))
 	if err != nil {
 		cancel(fmt.Errorf("read %s: %w", name, err))
-	} else if len(data) > maxStreamBytes {
-		cancel(fmt.Errorf("%s exceeds %d bytes", name, maxStreamBytes))
+	} else if len(data) > limit {
+		cancel(fmt.Errorf("%s exceeds %d bytes", name, limit))
 	}
 	return data
 }
