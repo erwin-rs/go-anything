@@ -7,13 +7,14 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/smtp"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestAnalyzeAndObligationsWorkflow(t *testing.T) {
@@ -92,32 +93,19 @@ func TestAnalyzeAndObligationsWorkflow(t *testing.T) {
 }
 
 func TestEffectsHTTPAndSMTPAndFilesystem(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("uses python3 script fixture")
-	}
-	if _, err := exec.LookPath("python3"); err != nil {
-		t.Skip("requires python3")
+	self, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
 	}
 	tmp := t.TempDir()
 	watchDir := filepath.Join(tmp, "out")
 	if err := os.MkdirAll(watchDir, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	script := filepath.Join(tmp, "job.py")
-	writeFile(t, tmp, "job.py", []byte(`
-import os, smtplib, urllib.request, pathlib
-url = os.environ["WEBHOOK_URL"] + "/hook"
-req = urllib.request.Request(url, data=b'{"event":"paid"}', headers={"Content-Type": "application/json"}, method="POST")
-with urllib.request.urlopen(req) as resp:
-    print(resp.read().decode())
-with smtplib.SMTP(os.environ["MAIL_HOST"], int(os.environ["MAIL_PORT"])) as s:
-    s.sendmail("from@example.com", ["to@example.com"], "Subject: Hello\r\n\r\nReceipt ready")
-pathlib.Path(os.environ["OUT_FILE"]).write_text("saved")
-`), 0o600)
 
 	t.Setenv("OUT_FILE", filepath.Join(watchDir, "receipt.txt"))
 	var out bytes.Buffer
-	err := RunWithEffects(t.Context(), []string{"python3", script}, EffectsOptions{
+	err = RunWithEffects(t.Context(), []string{self, "-test.run=^TestEffectsFixtureSubprocess$", "--", "go-anything-effects-fixture"}, EffectsOptions{
 		EnableHTTP: true,
 		EnableSMTP: true,
 		WatchDir:   watchDir,
@@ -140,6 +128,33 @@ pathlib.Path(os.environ["OUT_FILE"]).write_text("saved")
 	if len(res.FileChanges) != 1 || res.FileChanges[0].Path != "receipt.txt" || res.FileChanges[0].Action != "created" {
 		t.Fatalf("unexpected FS effect capture: %+v", res.FileChanges)
 	}
+}
+
+func TestEffectsFixtureSubprocess(t *testing.T) {
+	idx := slices.Index(os.Args, "--")
+	if idx < 0 || len(os.Args) != idx+2 || os.Args[idx+1] != "go-anything-effects-fixture" {
+		return
+	}
+	client := &http.Client{Timeout: 5 * time.Second}
+	resp, err := client.Post(os.Getenv("WEBHOOK_URL")+"/hook", "application/json", strings.NewReader(`{"event":"paid"}`))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	fmt.Println(string(body))
+
+	addr := os.Getenv("MAIL_HOST") + ":" + os.Getenv("MAIL_PORT")
+	if err := smtp.SendMail(addr, nil, "from@example.com", []string{"to@example.com"}, []byte("Subject: Hello\r\n\r\nReceipt ready\r\n")); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	if err := os.WriteFile(os.Getenv("OUT_FILE"), []byte("saved"), 0o600); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	os.Exit(0)
 }
 
 func TestProbeDBSQLiteAndRecordTraffic(t *testing.T) {

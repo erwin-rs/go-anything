@@ -143,7 +143,7 @@ func RunWithEffects(ctx context.Context, args []string, opts EffectsOptions, std
 				envOverrides[k] = port
 			}
 		}
-		go serveFakeSMTP(ln, &smtpMu, &emails)
+		go serveFakeSMTP(ctx, ln, &smtpMu, &emails)
 	}
 
 	var beforeFS map[string]string
@@ -170,6 +170,9 @@ func RunWithEffects(ctx context.Context, args []string, opts EffectsOptions, std
 		if exited, ok := errors.AsType[*exec.ExitError](runErr); ok && exited.ExitCode() >= 0 {
 			exitCode = exited.ExitCode()
 		} else {
+			if msg := strings.TrimSpace(errBuf.String()); msg != "" {
+				return fmt.Errorf("run command: %w: %s", runErr, truncateStr(msg, 240))
+			}
 			return fmt.Errorf("run command: %w", runErr)
 		}
 	}
@@ -206,19 +209,23 @@ func RunWithEffects(ctx context.Context, args []string, opts EffectsOptions, std
 	return err
 }
 
-func serveFakeSMTP(ln net.Listener, mu *sync.Mutex, out *[]RecordedEmail) {
+func serveFakeSMTP(ctx context.Context, ln net.Listener, mu *sync.Mutex, out *[]RecordedEmail) {
 	for {
 		conn, err := ln.Accept()
 		if err != nil {
 			return
 		}
-		go handleSMTPConn(conn, mu, out)
+		go handleSMTPConn(ctx, conn, mu, out)
 	}
 }
 
-func handleSMTPConn(conn net.Conn, mu *sync.Mutex, out *[]RecordedEmail) {
+func handleSMTPConn(ctx context.Context, conn net.Conn, mu *sync.Mutex, out *[]RecordedEmail) {
 	defer conn.Close()
-	_ = conn.SetDeadline(time.Now().Add(5 * time.Second))
+	deadline, ok := ctx.Deadline()
+	if !ok {
+		deadline = time.Now().Add(30 * time.Second)
+	}
+	_ = conn.SetDeadline(deadline)
 	writer := bufio.NewWriter(conn)
 	reader := bufio.NewReader(conn)
 	writeLine := func(s string) {
