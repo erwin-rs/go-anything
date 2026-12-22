@@ -38,6 +38,7 @@ func currentVersion() string {
 const usage = `Usage: go-anything <command> [options]
 
 Commands:
+  init       Initialize a Laravel for Go migration workspace and target profile.
   app        Verify a whole application across ordered migration units.
   probe-http Record a local HTTP server response sequence.
   skill      Print the migration workflow for a coding agent.
@@ -84,6 +85,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		}
 		_, _ = io.WriteString(stdout, usage)
 		return 0
+	case "init":
+		return runInit(ctx, args, stdout, stderr)
 	case "app":
 		return runApp(ctx, args, stdout, stderr)
 	case "probe-http":

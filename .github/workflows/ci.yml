@@ -39,6 +39,9 @@ jobs:
         run: test -z "$(gofmt -l cmd internal examples skills)"
       - run: go vet ./...
       - run: go test -race ./...
+      - name: Test Laravel for Go companion package
+        working-directory: laravel
+        run: go vet ./... && go test -race ./...
       - name: Verify Python CLI migration
         if: runner.os != 'Windows'
         run: bash examples/python-to-go/demo.sh
