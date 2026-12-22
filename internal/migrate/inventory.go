@@ -70,7 +70,7 @@ var projectMarkers = map[string]string{
 
 var ignoredDirs = map[string]bool{
 	".git": true, ".hg": true, ".svn": true, ".bzr": true,
-	".anything-go": true, ".demo-build": true, ".superpowers": true,
+	".go-anything": true, ".anything-go": true, ".demo-build": true, ".superpowers": true,
 	"node_modules": true, "bower_components": true, "vendor": true, "pods": true,
 	"build": true, "dist": true, "target": true, "out": true, "_build": true,
 	"cmakefiles": true, "obj": true, "coverage": true, "buck-out": true,

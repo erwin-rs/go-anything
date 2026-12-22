@@ -28,7 +28,7 @@ func TestCaptureAndCompare(t *testing.T) {
 	writeJSON(t, root, fixtureManifest, m)
 
 	baseline := capture(t, root, "baseline")
-	if baseline.Unit != m.Unit || baseline.Evidence != ".anything-go/example/baseline.json" ||
+	if baseline.Unit != m.Unit || baseline.Evidence != ".go-anything/example/baseline.json" ||
 		baseline.Cases[0] != (CaptureCase{ID: "first", ExitCode: 7, StdoutBytes: len(m.Cases[0].Stdin) + 4, StderrBytes: 4}) {
 		t.Fatalf("unexpected baseline summary %#v", baseline)
 	}
@@ -46,7 +46,7 @@ func TestCaptureAndCompare(t *testing.T) {
 	}
 	if runtime.GOOS != "windows" {
 		for path, want := range map[string]os.FileMode{
-			baseline.Evidence: 0o600, ".anything-go": 0o700, ".anything-go/example": 0o700,
+			baseline.Evidence: 0o600, ".go-anything": 0o700, ".go-anything/example": 0o700,
 		} {
 			info, err := os.Stat(filepath.Join(root, path))
 			if err != nil {
@@ -558,7 +558,7 @@ func TestInventory(t *testing.T) {
 	for _, path := range []string{
 		"src/main.go", "src/main.py", "web/app.ts", "go.mod", "web/package.json",
 		"src/data.txt", "node_modules/pkg/index.js", "vendor/other.go", "build/scratch.go",
-		"target/debug/other.rs", ".git/objects/fake.go", ".anything-go/run/fake.go",
+		"target/debug/other.rs", ".git/objects/fake.go", ".anything-go/run/fake.go", ".go-anything/run/fake.go",
 	} {
 		writeFile(t, root, path, nil, 0o600)
 	}

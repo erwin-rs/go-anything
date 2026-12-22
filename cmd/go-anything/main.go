@@ -9,6 +9,8 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"runtime/debug"
+	"strings"
 	"syscall"
 
 	"github.com/erwin-rs/go-anything/internal/mcpserver"
@@ -16,7 +18,22 @@ import (
 	"github.com/erwin-rs/go-anything/skills/go-anything"
 )
 
-const version = "0.3.0"
+const defaultVersion = "1.0.0-dev"
+
+var buildVersion string
+
+func currentVersion() string {
+	if v := strings.TrimSpace(buildVersion); v != "" {
+		return strings.TrimPrefix(v, "v")
+	}
+	if info, ok := debug.ReadBuildInfo(); ok {
+		v := strings.TrimSpace(info.Main.Version)
+		if v != "" && v != "(devel)" && !strings.Contains(v, "+dirty") && !strings.Contains(v, "-0.") {
+			return strings.TrimPrefix(v, "v")
+		}
+	}
+	return defaultVersion
+}
 
 const usage = `Usage: go-anything <command> [options]
 
@@ -119,11 +136,11 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	status := 0
 	switch command {
 	case "version":
-		_, err = fmt.Fprintln(stdout, version)
+		_, err = fmt.Fprintln(stdout, currentVersion())
 	case "skill":
 		_, err = io.WriteString(stdout, skill.Markdown)
 	case "mcp":
-		err = mcpserver.Run(ctx, root, version, allowExec)
+		err = mcpserver.Run(ctx, root, currentVersion(), allowExec)
 	case "inventory":
 		result, err = migrate.Inventory(ctx, root)
 	case "capture":

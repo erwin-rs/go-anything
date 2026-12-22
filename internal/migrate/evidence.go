@@ -18,9 +18,10 @@ import (
 )
 
 const (
-	evidenceDir      = ".anything-go"
-	evidenceVersion  = 2
-	maxEvidenceBytes = 16 << 20
+	evidenceDir       = ".go-anything"
+	legacyEvidenceDir = ".anything-go"
+	evidenceVersion   = 2
+	maxEvidenceBytes  = 16 << 20
 )
 
 // CaptureResult describes a successful capture without including output content.
@@ -404,10 +405,27 @@ func validStream(value *string) bool {
 func openEvidenceDir(root *os.Root, unit string, create bool) (*os.Root, error) {
 	parent, err := openEvidenceSubdir(root, evidenceDir, create)
 	if err != nil {
+		if !create && errors.Is(err, os.ErrNotExist) {
+			legacyParent, legacyErr := openEvidenceSubdir(root, legacyEvidenceDir, false)
+			if legacyErr != nil {
+				return nil, err
+			}
+			defer legacyParent.Close()
+			return openEvidenceSubdir(legacyParent, unit, false)
+		}
 		return nil, err
 	}
 	defer parent.Close()
-	return openEvidenceSubdir(parent, unit, create)
+	dir, err := openEvidenceSubdir(parent, unit, create)
+	if err != nil && !create && errors.Is(err, os.ErrNotExist) {
+		legacyParent, legacyErr := openEvidenceSubdir(root, legacyEvidenceDir, false)
+		if legacyErr != nil {
+			return nil, err
+		}
+		defer legacyParent.Close()
+		return openEvidenceSubdir(legacyParent, unit, false)
+	}
+	return dir, err
 }
 
 func openEvidenceSubdir(root *os.Root, name string, create bool) (*os.Root, error) {

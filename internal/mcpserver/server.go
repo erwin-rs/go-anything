@@ -30,17 +30,18 @@ type captureArgs struct {
 	Side string `json:"side"`
 }
 
-// Run serves migration tools on stdio until the client disconnects or ctx ends.
-func Run(ctx context.Context, root, version string, allowExec bool) error {
+// NewServer builds an MCP server scoped to root and returns a cleanup function
+// that closes the pinned project directory handle.
+func NewServer(ctx context.Context, root, version string, allowExec bool) (*mcp.Server, func() error, error) {
 	dir, err := openProject(root)
 	if err != nil {
-		return fmt.Errorf("project root: %w", err)
+		return nil, nil, fmt.Errorf("project root: %w", err)
 	}
-	defer dir.Close()
 	path := dir.Name()
 	startup, err := dir.Stat(".")
 	if err != nil {
-		return fmt.Errorf("project root: %w", err)
+		_ = dir.Close()
+		return nil, nil, fmt.Errorf("project root: %w", err)
 	}
 	checkRoot := func() error {
 		current, err := os.Stat(path)
@@ -153,6 +154,16 @@ func Run(ctx context.Context, root, version string, allowExec bool) error {
 			return nil, result, err
 		})
 	}
+	return server, dir.Close, nil
+}
+
+// Run serves migration tools on stdio until the client disconnects or ctx ends.
+func Run(ctx context.Context, root, version string, allowExec bool) error {
+	server, closeRoot, err := NewServer(ctx, root, version, allowExec)
+	if err != nil {
+		return err
+	}
+	defer closeRoot()
 	return server.Run(ctx, &mcp.StdioTransport{})
 }
 

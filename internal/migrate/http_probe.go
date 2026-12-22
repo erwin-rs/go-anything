@@ -56,7 +56,7 @@ func ProbeHTTP(ctx context.Context, args []string, stdin io.Reader, stdout, stde
 	if len(data) > maxManifestBytes {
 		return errors.New("HTTP spec exceeds 1 MiB")
 	}
-	if err := decodeStrict(data, &spec); err != nil {
+	if err := decodeStrictWithMaps(data, &spec, map[string]bool{"headers": true}); err != nil {
 		return fmt.Errorf("HTTP spec: %w", err)
 	}
 	if len(spec.Requests) == 0 || len(spec.Requests) > maxProbeRequests {
@@ -158,11 +158,44 @@ func (p probeRequest) httpRequest(ctx context.Context, base string) (*http.Reque
 	if err != nil {
 		return nil, err
 	}
+	seenHeaders := make(map[string]bool, len(p.Headers))
 	for name, value := range p.Headers {
+		if !validHTTPHeaderName(name) {
+			return nil, fmt.Errorf("invalid HTTP header name %q", name)
+		}
+		if strings.ContainsAny(value, "\r\n\x00") {
+			return nil, fmt.Errorf("invalid HTTP header value for %q", name)
+		}
+		canon := http.CanonicalHeaderKey(name)
+		if seenHeaders[canon] {
+			return nil, fmt.Errorf("duplicate HTTP header %q", name)
+		}
+		seenHeaders[canon] = true
 		request.Header.Set(name, value)
 	}
-	request.Header.Set("Accept-Encoding", "identity")
+	if !seenHeaders["Accept-Encoding"] {
+		request.Header.Set("Accept-Encoding", "identity")
+	}
 	return request, nil
+}
+
+func validHTTPHeaderName(name string) bool {
+	if name == "" {
+		return false
+	}
+	for i := range len(name) {
+		c := name[i]
+		if ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || ('0' <= c && c <= '9') {
+			continue
+		}
+		switch c {
+		case '!', '#', '$', '%', '&', '\'', '*', '+', '-', '.', '^', '_', '`', '|', '~':
+			continue
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 func (p probeRequest) observe(ctx context.Context, client *http.Client, base string, remaining int) (probeResponse, error) {

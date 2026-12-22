@@ -391,12 +391,19 @@ func hashRegular(root *os.Root, path string, expected os.FileInfo, limit int64) 
 // Decoder rejects unknown fields but accepts duplicate and case-folded keys.
 // Check those separately and reject null so zero values cannot hide missing data.
 func decodeStrict(data []byte, dst any) error {
+	return decodeStrictWithMaps(data, dst, nil)
+}
+
+// decodeStrictWithMaps validates strict snake_case schema keys while permitting
+// arbitrary valid UTF-8 map keys inside direct child objects named in mapFields
+// (such as HTTP headers or environment variable maps).
+func decodeStrictWithMaps(data []byte, dst any, mapFields map[string]bool) error {
 	if !utf8.Valid(data) {
 		return errors.New("JSON is not UTF-8")
 	}
 	tokens := json.NewDecoder(bytes.NewReader(data))
 	tokens.UseNumber()
-	if err := checkJSONValue(tokens, 0); err != nil {
+	if err := checkJSONValue(tokens, 0, false, mapFields); err != nil {
 		return err
 	}
 	if _, err := tokens.Token(); !errors.Is(err, io.EOF) {
@@ -410,7 +417,7 @@ func decodeStrict(data []byte, dst any) error {
 	return decoder.Decode(dst)
 }
 
-func checkJSONValue(decoder *json.Decoder, depth int) error {
+func checkJSONValue(decoder *json.Decoder, depth int, freeMapKeys bool, mapFields map[string]bool) error {
 	if depth > 32 {
 		return errors.New("JSON exceeds the nesting limit")
 	}
@@ -429,7 +436,10 @@ func checkJSONValue(decoder *json.Decoder, depth int) error {
 				return err
 			}
 			key, ok := keyToken.(string)
-			if !ok || key == "" || strings.ContainsFunc(key, func(c rune) bool {
+			if !ok || key == "" || strings.ContainsRune(key, 0) {
+				return fmt.Errorf("invalid JSON field %q", key)
+			}
+			if !freeMapKeys && strings.ContainsFunc(key, func(c rune) bool {
 				return c != '_' && (c < 'a' || c > 'z') && (c < '0' || c > '9')
 			}) {
 				return fmt.Errorf("invalid JSON field %q", key)
@@ -438,13 +448,14 @@ func checkJSONValue(decoder *json.Decoder, depth int) error {
 				return fmt.Errorf("duplicate JSON field %q", key)
 			}
 			seen[key] = true
-			if err := checkJSONValue(decoder, depth+1); err != nil {
+			childFree := mapFields != nil && mapFields[key]
+			if err := checkJSONValue(decoder, depth+1, childFree, mapFields); err != nil {
 				return err
 			}
 		}
 	case json.Delim('['):
 		for decoder.More() {
-			if err := checkJSONValue(decoder, depth+1); err != nil {
+			if err := checkJSONValue(decoder, depth+1, false, mapFields); err != nil {
 				return err
 			}
 		}

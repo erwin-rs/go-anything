@@ -40,7 +40,7 @@ func TestBinary(t *testing.T) {
 			t.Fatalf("unexpected inventory: %+v", inventory)
 		}
 		for _, command := range []string{"version", "--version"} {
-			if got := runBinary(t, binary, root, 0, "", command); string(got) != version+"\n" {
+			if got := runBinary(t, binary, root, 0, "", command); string(got) != currentVersion()+"\n" {
 				t.Fatalf("unexpected %s output: %s", command, got)
 			}
 		}
@@ -129,7 +129,7 @@ func TestBinary(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "unknown tool") {
 			t.Fatalf("default server did not deny direct capture: %v, %v", result, err)
 		}
-		if _, err := os.Stat(filepath.Join(root, ".anything-go")); !errors.Is(err, os.ErrNotExist) {
+		if _, err := os.Stat(filepath.Join(root, ".go-anything")); !errors.Is(err, os.ErrNotExist) {
 			t.Fatalf("default server created evidence or failed to check for it: %v", err)
 		}
 		assertToolError(t, session, ctx, "inventory", map[string]any{"root": t.TempDir()}, "root")
@@ -198,7 +198,7 @@ func TestBinary(t *testing.T) {
 			t.Fatalf("capture request did not finish: %v", ctx.Err())
 		}
 		await(t, "capture subprocess to exit after cancellation", func() bool { return !canDial(address) })
-		if _, err := os.Stat(filepath.Join(root, ".anything-go")); !errors.Is(err, os.ErrNotExist) {
+		if _, err := os.Stat(filepath.Join(root, ".go-anything")); !errors.Is(err, os.ErrNotExist) {
 			t.Fatalf("cancelled capture created evidence or failed to check for it: %v", err)
 		}
 		callResult[migrate.InventoryResult](t, session, ctx, "inventory", nil)
@@ -245,7 +245,7 @@ func connectToolSession(t *testing.T, binary, root string, options ...string) (*
 			t.Error(err)
 		}
 	})
-	if info := session.InitializeResult().ServerInfo; info.Name != "go-anything" || info.Version != version {
+	if info := session.InitializeResult().ServerInfo; info.Name != "go-anything" || info.Version != currentVersion() {
 		t.Fatalf("unexpected MCP server: %+v", info)
 	}
 	return session, ctx
@@ -267,7 +267,7 @@ func assertTools(t *testing.T, session *mcp.ClientSession, ctx context.Context, 
 			t.Fatalf("unexpected tool metadata for %s: %+v", tool.Name, tool)
 		}
 	}
-	want := []string{"app_status", "compare", "gate", "inventory"}
+	want := []string{"app_gate", "app_status", "compare", "gate", "inventory"}
 	if allowExec {
 		want = append(want, "app_capture", "app_verify", "capture")
 	}

@@ -20,6 +20,8 @@ jobs:
             go_version: stable
           - os: macos-latest
             go_version: stable
+          - os: windows-latest
+            go_version: stable
     runs-on: ${{ matrix.os }}
     env:
       GOTOOLCHAIN: local
@@ -33,10 +35,16 @@ jobs:
         with:
           node-version: '24'
       - name: Check formatting
+        shell: bash
         run: test -z "$(gofmt -l cmd internal examples skills)"
       - run: go vet ./...
       - run: go test -race ./...
       - name: Verify Python CLI migration
+        if: runner.os != 'Windows'
         run: bash examples/python-to-go/demo.sh
+      - name: Verify Node HTTP migration
+        if: runner.os != 'Windows'
+        run: bash examples/node-http-to-go/verify.sh
       - name: Verify whole notes application migration
+        if: runner.os != 'Windows'
         run: bash examples/notes-app-to-go/verify.sh
