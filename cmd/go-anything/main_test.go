@@ -50,7 +50,7 @@ func TestBinary(t *testing.T) {
 			}
 		}
 		guide := string(runBinary(t, binary, root, 0, "", "skill"))
-		for _, link := range []string{"https://go.dev/doc/", "https://context7.com/docs/installation"} {
+		for _, link := range []string{"https://laravel.com/go/docs/installation", "go-anything explain laravel-go"} {
 			if !strings.Contains(guide, link) {
 				t.Fatalf("skill is missing %s", link)
 			}
@@ -108,7 +108,9 @@ func TestBinary(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(resources.Resources) != 1 || resources.Resources[0].URI != uri {
+		hasSkill := slices.ContainsFunc(resources.Resources, func(r *mcp.Resource) bool { return r.URI == uri })
+		hasLaravel := slices.ContainsFunc(resources.Resources, func(r *mcp.Resource) bool { return r.URI == "go-anything://docs/laravel-go" })
+		if !hasSkill || !hasLaravel {
 			t.Fatalf("unexpected MCP resources: %+v", resources)
 		}
 		assertToolError(t, session, ctx, "app_status", map[string]any{"plan": "../migration-app.json"}, "must stay within")
@@ -267,7 +269,7 @@ func assertTools(t *testing.T, session *mcp.ClientSession, ctx context.Context, 
 			t.Fatalf("unexpected tool metadata for %s: %+v", tool.Name, tool)
 		}
 	}
-	want := []string{"app_gate", "app_status", "compare", "contract", "diff", "gate", "inventory"}
+	want := []string{"analyze", "app_gate", "app_status", "compare", "contract", "diff", "doctor", "gate", "inventory", "next", "obligations_check", "rules"}
 	if allowExec {
 		want = append(want, "app_capture", "app_verify", "capture")
 	}

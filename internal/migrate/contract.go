@@ -2,6 +2,7 @@ package migrate
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -151,14 +152,41 @@ func CheckContract(ctx context.Context, root, manifestPath, expectedSHA string) 
 
 func buildContractLock(m manifest, manifestHash string, baseline evidence) (ContractLock, error) {
 	ids := make([]string, len(m.Cases))
+	type normalizedCaseDigest struct {
+		ID       string `json:"id"`
+		ExitCode int    `json:"exit_code"`
+		Stdout   string `json:"stdout_sha256"`
+		Stderr   string `json:"stderr_sha256"`
+	}
+	normDigests := make([]normalizedCaseDigest, len(m.Cases))
 	for i, c := range m.Cases {
 		ids[i] = c.ID
+		rec := baseline.Cases[i]
+		norm := m.Normalize.merge(c.Normalize)
+		outBytes, err := base64.StdEncoding.Strict().DecodeString(*rec.Stdout)
+		if err != nil {
+			return ContractLock{}, err
+		}
+		errBytes, err := base64.StdEncoding.Strict().DecodeString(*rec.Stderr)
+		if err != nil {
+			return ContractLock{}, err
+		}
+		normDigests[i] = normalizedCaseDigest{
+			ID:       c.ID,
+			ExitCode: *rec.ExitCode,
+			Stdout:   digest(applyStreamNormalizer(outBytes, norm)),
+			Stderr:   digest(applyStreamNormalizer(errBytes, norm)),
+		}
+	}
+	baselineNormPayload, err := json.Marshal(normDigests)
+	if err != nil {
+		return ContractLock{}, err
 	}
 	lock := ContractLock{
 		Version:        1,
 		Unit:           m.Unit,
 		ManifestSHA256: manifestHash,
-		BaselineSHA256: baseline.ChecksumSHA256,
+		BaselineSHA256: digest(baselineNormPayload),
 		CaseIDs:        ids,
 		Normalizers:    m.Normalize.Summary(),
 	}

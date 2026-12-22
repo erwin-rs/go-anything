@@ -1,24 +1,29 @@
 # Go Anything by erwin-rs
 
-> Go Anything (formerly Anything Go) is an open-source Go migration CLI, workflow skill, and stdio MCP server. The user describes the migration goal, a coding agent inventories the project and builds the port, and the CLI collects and compares local test evidence.
+> Go Anything is an open-source, agent-first Go migration CLI, stdio MCP server, modular skill suite, and official Laravel for Go companion package (`github.com/erwin-rs/go-anything/laravel`). It helps coding agents migrate backends, APIs, frontends, workers, routines, CLIs, and entire applications to Go 1.27+ powered by Laravel for Go (`go.laravel.com`).
 
-A version 1 migration-app.json lists ordered units, optional dependencies, and a required integration manifest. Use go-anything app status to find unfinished work, app capture --side baseline before edits, and app gate to check saved evidence. With both implementations available, app verify captures both sides and gates them.
+## Core Workflow
 
-Single-unit migrations can use a migration.json manifest directly. The recorder compares stdout, stderr, and exit codes for the recorded cases. The standard-library probe-http command runs requests in order against a loopback server and records status, selected headers, and exact response bytes. Verify browser interactions and external effects with tests that observe them.
+1. `go-anything doctor` checks Go 1.27+, Laravel CLI, Node.js, DB tools, and headless Chrome.
+2. `go-anything analyze` detects source frameworks, routes, tables, jobs, commands, pages, env vars, and Rosetta Stone Laravel for Go fit (`builtin`, `exact`, `partial`, `unknown`).
+3. `go-anything init --profile laravel-fullstack` scaffolds the migration workspace (`DECISIONS.md`, `MAP.md`, `GLOSSARY.md`, `RULES.md`) and optionally runs `laravel new --go`.
+4. `go-anything obligations --sync` tracks every discovered surface requirement; human-only `--waive` and `--attest` record traceable ADRs.
+5. `github.com/erwin-rs/go-anything/laravel` mounts a Strangler Fig reverse-proxy Front Door (all HTTP methods), `go.laravel.com/feature` kill switches, shadow traffic mirroring, and `go-anything:status` / `go-anything:fallbacks` commands inside the target Laravel for Go app.
+6. Verification engines: Manifest v1 & v2 (normalizers `uuid`, `rfc3339`, `csrf`, `laravel_cookie`, `json_semantic`, `float_tolerance`, `env`, `setup`/`teardown`), `probe-http` v2 (`--ready /up`, headers, `{{var}}` response bindings, multipart, large-asset hashing), `probe-db` (SQLite/Postgres), `probe-browser` (headless Chrome DOM/SEO), `effects` (HTTP/SMTP/FS sinks), `record-traffic`, `fuzz --traps`, `diff [--redact]`, `contract --write`, `bench`, `report`, and `app lift --emit-tests --write-cutover`.
 
 ## Documentation
 
-- [Project home](https://erwin-rs.github.io/go-anything/): Scope, getting started, and frequently asked questions.
-- [Migration workflow](https://erwin-rs.github.io/go-anything/workflow/): Application plans, capture, the gate, and HTTP probes.
-- [Migration skill](https://raw.githubusercontent.com/erwin-rs/go-anything/refs/heads/main/skills/go-anything/SKILL.md): Agent workflow also printed by go-anything skill.
-- [Verification](https://erwin-rs.github.io/go-anything/verification/): Versioned commands, observed results, and test scope.
+- [Project home](https://erwin-rs.github.io/go-anything/): Overview, Laravel for Go target profiles, and installation.
+- [Migration workflow](https://erwin-rs.github.io/go-anything/workflow/): Analyze, Strangler Fig, verification probes, obligations, and lift.
+- [Migration skill](https://raw.githubusercontent.com/erwin-rs/go-anything/refs/heads/main/skills/go-anything/SKILL.md): Agent router also served by `go-anything skill` and `go-anything://workflow/skill`.
+- [Progressive guides](https://github.com/erwin-rs/go-anything/tree/main/skills/go-anything/topics): `laravel-go`, `whole-app`, `strangler-fig`, `frontends`, `databases`, `lang/js-ts`, `lang/python`, `lang/php-laravel`, `lang/ruby-rails`, `lang/jvm-dotnet`.
+- [Verification](https://erwin-rs.github.io/go-anything/verification/): Reproducible Laravel for Go, Node.js, and Python migration proofs.
 - [Español](https://erwin-rs.github.io/go-anything/es/): Guía y documentación en español.
-- [Sitemap](https://erwin-rs.github.io/go-anything/sitemap.xml): List of public documentation pages and language alternatives.
+- [Sitemap](https://erwin-rs.github.io/go-anything/sitemap.xml): Public pages and language alternates.
 
-## Source and releases
+## Source & References
 
-- [GitHub repository](https://github.com/erwin-rs/go-anything): Source, license, examples, and issues.
-- [Go Anything v0.3.0](https://github.com/erwin-rs/go-anything/releases/tag/v0.3.0): Application plans and the HTTP probe.
-- [Notes app migration](https://github.com/erwin-rs/go-anything/tree/v0.3.0/examples/notes-app-to-go): API, web UI and integration cases, standalone binary verification, and a deliberate integration failure.
-- [Go documentation](https://go.dev/doc/): Official language and toolchain guidance.
-- [Context7 installation](https://context7.com/docs/installation): Optional version-specific docs for coding agents.
+- [GitHub repository](https://github.com/erwin-rs/go-anything): Source, `laravel/` companion package, examples, and releases.
+- [Laravel for Go example](https://github.com/erwin-rs/go-anything/tree/main/examples/express-to-laravel-go): Full Node.js -> Laravel for Go verified lifecycle.
+- [Laravel for Go documentation](https://laravel.com/go/docs/installation): Official full-stack Go 1.27+ framework documentation.
+- [Context7 installation](https://context7.com/docs/installation): Optional version-specific docs (`/laravel/go-framework`).

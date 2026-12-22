@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "app": "notes-laravel-go",
+  "units": [
+    {"id": "notes-api", "manifest": "checks/notes-api.json"},
+    {"id": "web-ui", "manifest": "checks/web-ui.json", "depends_on": ["notes-api"]}
+  ],
+  "integration": {"id": "crud-journey", "manifest": "checks/integration.json"}
+}

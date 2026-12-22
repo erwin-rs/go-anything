@@ -56,16 +56,22 @@ var sourceLanguages = map[string]string{
 var projectMarkers = map[string]string{
 	"go.mod": "Go", "go.work": "Go",
 	"pyproject.toml": "Python", "requirements.txt": "Python", "pipfile": "Python",
-	"setup.py": "Python", "setup.cfg": "Python",
+	"setup.py": "Python", "setup.cfg": "Python", "uv.lock": "Python", "alembic.ini": "Python", "manage.py": "Python",
 	"package.json": "JavaScript", "deno.json": "JavaScript", "deno.jsonc": "JavaScript",
+	"bun.lock": "JavaScript", "bun.lockb": "JavaScript", "bunfig.toml": "JavaScript", "pnpm-lock.yaml": "JavaScript",
 	"tsconfig.json": "TypeScript", "jsconfig.json": "JavaScript",
+	"vite.config.ts": "Frontend", "vite.config.js": "Frontend", "next.config.ts": "Frontend", "next.config.mjs": "Frontend", "next.config.js": "Frontend", "nuxt.config.ts": "Frontend",
+	"schema.prisma": "Database", "drizzle.config.ts": "Database", "drizzle.config.js": "Database",
 	"gemfile": "Ruby", "rakefile": "Ruby", "cargo.toml": "Rust",
 	"pom.xml": "Java", "build.gradle": "JVM", "build.gradle.kts": "JVM",
 	"build.sbt": "Scala", "package.swift": "Swift", "cmakelists.txt": "C/C++",
-	"makefile": "Build", "dockerfile": "Container", "composer.json": "PHP",
+	"makefile": "Build", "justfile": "Build", "taskfile.yml": "Build",
+	"dockerfile": "Container", "docker-compose.yml": "Container", "docker-compose.yaml": "Container", "compose.yml": "Container", "compose.yaml": "Container",
+	"composer.json": "PHP", "artisan": "PHP",
 	"mix.exs": "Elixir", "rebar.config": "Erlang", "stack.yaml": "Haskell",
 	"dune-project": "OCaml", "deps.edn": "Clojure", "pubspec.yaml": "Dart",
 	"project.toml": "Julia", "build.zig": "Zig", "renv.lock": "R",
+	".env.example": "Config", "openapi.yaml": "API", "openapi.yml": "API", "openapi.json": "API", "swagger.json": "API",
 }
 
 var ignoredDirs = map[string]bool{

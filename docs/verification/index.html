@@ -71,30 +71,30 @@
       <div class="container">
         <div class="folio-inner" data-reveal>
           <div class="folio-body">
-            <h2>Notes website and API</h2>
+            <h2>Node.js API &amp; Web -&gt; Laravel for Go</h2>
             <div class="split-grid">
               <div class="prose-stack">
-                <p>The <a href="https://github.com/erwin-rs/go-anything/tree/v0.3.0/examples/notes-app-to-go">notes-app-to-go</a> example includes the original server and a Go binary with embedded web assets. All six version 0.3.0 cases matched.</p>
+                <p>The <a href="https://github.com/erwin-rs/go-anything/tree/main/examples/express-to-laravel-go">express-to-laravel-go</a> example migrates a Node.js API &amp; web app onto a real <strong>Laravel for Go (<code>go.laravel.com v0.4.0</code>, Go 1.27+)</strong> application using Manifest v2 normalizers, <code>probe-http</code> v2 with <code>--ready /up</code> and <code>{{note_id}}</code> response bindings, contract locks, benchmarks, and <code>app lift</code>.</p>
                 <dl class="stats-strip">
-                  <div><dt>Notes API</dt><dd>3</dd></div>
-                  <div><dt>Web UI</dt><dd>2</dd></div>
-                  <div><dt>Integration</dt><dd>1</dd></div>
+                  <div><dt>Notes API</dt><dd>2</dd></div>
+                  <div><dt>Web UI</dt><dd>1</dd></div>
+                  <div><dt>CRUD Lift</dt><dd>5 reqs</dd></div>
                 </dl>
-                <p>The integration case makes four requests to the same loopback server. It loads the page and script, saves a Unicode note, and reads it back.</p>
+                <p>The integration sequence creates a note with <code>Content-Type: application/json</code>, extracts its dynamic UUID into <code>{{note_id}}</code>, reads it back, deletes it, and verifies 404—then <code>app lift --emit-tests</code> generates permanent <code>laraveltest</code> feature tests.</p>
               </div>
               <div>
                 <h3>What the verification confirmed</h3>
                 <ul class="findings-list">
-                  <li>Two passing units leave the app gate incomplete when integration evidence is missing.</li>
-                  <li>The Go binary and CLI passed the same sequence in a clean directory with no Node.js on <code>PATH</code> and no original source files.</li>
-                  <li>A build that accepts a note but loses its state passed both unit manifests and failed integration.</li>
+                  <li>Real Laravel for Go feature tests (<code>laraveltest</code>) and Go race checks pass alongside Node.js parity gates.</li>
+                  <li>Standalone compiled Laravel for Go binary runs cleanly with <code>PATH=/nonexistent</code> and zero Node.js runtime.</li>
+                  <li>An injected persistence regression fails <code>app verify</code> (exit 1) and <code>go-anything diff</code> pinpoints the exact HTTP status &amp; JSONPath divergence.</li>
                 </ul>
               </div>
             </div>
           </div>
           <div class="folio-rail" aria-hidden="true">
             <span class="folio-num">01</span>
-            <span class="folio-name">v0.3.0</span>
+            <span class="folio-name">v1.0</span>
           </div>
         </div>
       </div>
@@ -110,8 +110,9 @@
                 <p>Use Go, Node.js, and a POSIX shell to run the comparison. Node.js runs the original implementation.</p>
               </div>
               <div class="code-well">
-                <pre role="region" aria-label="Reproduce the notes app migration" tabindex="0"><code>git clone --branch v0.3.0 https://github.com/erwin-rs/go-anything.git
+                <pre role="region" aria-label="Reproduce the Laravel for Go migration" tabindex="0"><code>git clone https://github.com/erwin-rs/go-anything.git
 cd go-anything
+./examples/express-to-laravel-go/verify.sh
 ./examples/notes-app-to-go/verify.sh</code></pre>
               </div>
             </div>

@@ -69,13 +69,32 @@ func NewServer(ctx context.Context, root, version string, allowExec bool) (*mcp.
 		URI:         skillURI,
 		Name:        "migration-skill",
 		Title:       "Go Anything migration workflow",
-		Description: "Plan, port, and verify a migration to Go.",
+		Description: "Plan, port, and verify a migration to Go powered by Laravel for Go.",
 		MIMEType:    skillMIME,
 	}, func(context.Context, *mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
 		return &mcp.ReadResourceResult{Contents: []*mcp.ResourceContents{{
 			URI: skillURI, MIMEType: skillMIME, Text: skill.Markdown,
 		}}}, nil
 	})
+	for _, topic := range skill.Topics() {
+		topicName := topic
+		topicURI := "go-anything://docs/" + topicName
+		server.AddResource(&mcp.Resource{
+			URI:         topicURI,
+			Name:        "doc-" + topicName,
+			Title:       "Go Anything guide: " + topicName,
+			Description: "Progressive-disclosure migration guide for " + topicName,
+			MIMEType:    skillMIME,
+		}, func(context.Context, *mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
+			text, err := skill.Topic(topicName)
+			if err != nil {
+				return nil, err
+			}
+			return &mcp.ReadResourceResult{Contents: []*mcp.ResourceContents{{
+				URI: topicURI, MIMEType: skillMIME, Text: text,
+			}}}, nil
+		})
+	}
 	// The SDK waits for in-flight requests when Run shuts down.
 	server.AddReceivingMiddleware(func(next mcp.MethodHandler) mcp.MethodHandler {
 		return func(requestCtx context.Context, method string, req mcp.Request) (mcp.Result, error) {
@@ -103,6 +122,69 @@ func NewServer(ctx context.Context, root, version string, allowExec bool) (*mcp.
 		}
 		result, err := migrate.Inventory(ctx, path)
 		return nil, result, err
+	})
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "analyze",
+		Description: "Inspect frameworks, routes, tables, commands, jobs, dependencies, Laravel for Go fit, and migration waves.",
+		InputSchema: json.RawMessage(`{"type":"object","additionalProperties":false}`),
+		Annotations: readOnly,
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, migrate.AnalysisReport, error) {
+		if err := checkRoot(); err != nil {
+			return nil, migrate.AnalysisReport{}, err
+		}
+		result, err := migrate.Analyze(ctx, path)
+		return nil, result, err
+	})
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "obligations_check",
+		Description: "Read .go-anything/obligations.json and report open migration blockers, verified items, and human waivers.",
+		InputSchema: json.RawMessage(`{"type":"object","additionalProperties":false}`),
+		Annotations: readOnly,
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, migrate.ObligationsReport, error) {
+		if err := checkRoot(); err != nil {
+			return nil, migrate.ObligationsReport{}, err
+		}
+		result, err := migrate.CheckObligations(ctx, path)
+		return nil, result, err
+	})
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "next",
+		Description: "Recommend the single next deterministic migration step or surface review_required blockers.",
+		InputSchema: json.RawMessage(`{
+			"type":"object",
+			"additionalProperties":false,
+			"properties":{` + planProperty + `}
+		}`),
+		Annotations: readOnly,
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, args appArgs) (*mcp.CallToolResult, migrate.NextStep, error) {
+		if err := checkRoot(); err != nil {
+			return nil, migrate.NextStep{}, err
+		}
+		result, err := migrate.Next(ctx, path, args.Plan)
+		return nil, result, err
+	})
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "rules",
+		Description: "List recorded user-corrected behavioral rules in migration/RULES.md.",
+		InputSchema: json.RawMessage(`{"type":"object","additionalProperties":false}`),
+		Annotations: readOnly,
+	}, func(_ context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, migrate.RulesResult, error) {
+		if err := checkRoot(); err != nil {
+			return nil, migrate.RulesResult{}, err
+		}
+		result, err := migrate.ListRules(path)
+		return nil, result, err
+	})
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "doctor",
+		Description: "Check Go 1.27+, Laravel CLI, Node.js, database CLIs, headless browser, and offline Laravel Go docs readiness.",
+		InputSchema: json.RawMessage(`{"type":"object","additionalProperties":false}`),
+		Annotations: readOnly,
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, migrate.DoctorReport, error) {
+		if err := checkRoot(); err != nil {
+			return nil, migrate.DoctorReport{}, err
+		}
+		return nil, migrate.Doctor(ctx, path), nil
 	})
 
 	manifestSchema := json.RawMessage(`{

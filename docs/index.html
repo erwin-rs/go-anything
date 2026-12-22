@@ -66,8 +66,8 @@
 
       <div class="container hero-grid">
         <div class="hero-copy">
-          <h1>Migrate apps to Go.</h1>
-          <p class="lede">Describe what you want to migrate. Your coding agent inventories the project and writes the Go port. The CLI records and compares the behavior covered by your test cases.</p>
+          <h1>Migrate anything to Go.</h1>
+          <p class="lede">Describe what you want to migrate—backends, APIs, frontends, workers, or whole apps. Your coding agent builds on <strong>Laravel for Go</strong> (Go 1.27+) behind a Strangler Fig front door while Go Anything verifies HTTP, DB, browser, and side-effect parity.</p>
           <div class="actions">
             <a class="btn" href="#install">Install the CLI</a>
             <a class="action-link" href="/go-anything/verification/">See test results</a>
@@ -77,9 +77,9 @@
         <div class="workbench" data-workbench>
           <div class="wb-bar">
             <div class="wb-tabs" role="tablist" aria-label="Recorded parity cases">
-              <button class="wb-tab" type="button" role="tab" id="tab-api" aria-selected="true" aria-controls="panel-api">notes-api <span class="wb-count">3/3</span></button>
-              <button class="wb-tab" type="button" role="tab" id="tab-ui" aria-selected="false" aria-controls="panel-ui" tabindex="-1">web-ui <span class="wb-count">2/2</span></button>
-              <button class="wb-tab" type="button" role="tab" id="tab-int" aria-selected="false" aria-controls="panel-int" tabindex="-1">integration <span class="wb-count">1/1</span></button>
+              <button class="wb-tab" type="button" role="tab" id="tab-api" aria-selected="true" aria-controls="panel-api">notes-api <span class="wb-count">2/2</span></button>
+              <button class="wb-tab" type="button" role="tab" id="tab-ui" aria-selected="false" aria-controls="panel-ui" tabindex="-1">strangler <span class="wb-count">0%</span></button>
+              <button class="wb-tab" type="button" role="tab" id="tab-int" aria-selected="false" aria-controls="panel-int" tabindex="-1">lift <span class="wb-count">100%</span></button>
             </div>
           </div>
 
@@ -88,73 +88,75 @@
               <div class="wb-pane">
                 <div class="wb-file"><span>Baseline</span><span>legacy.mjs</span></div>
                 <pre class="wb-code wb-code--baseline"><code>if (req.method === "POST" &amp;&amp; path === "/api/notes") {
-  if (!len || len &gt; 160) return json(res, 400, err);
-  notes.push(body.toString("utf8"));
+  const item = { id: randomUUID(), title, created_at: now() };
+  notes.set(item.id, item);
+  return sendJSON(res, 201, item);
 }</code></pre>
               </div>
               <div class="wb-pane">
-                <div class="wb-file wb-file--go"><span>Go port</span><span>main.go</span></div>
-                <pre class="wb-code wb-code--go"><code>case r.Method == http.MethodPost &amp;&amp; p == "/api/notes":
-  if len(b) == 0 || len(b) &gt; 160 || !utf8.Valid(b) {
-    writeJSON(w, 400, errMsg); return
-  }
-  app.save(string(b))</code></pre>
+                <div class="wb-file wb-file--go"><span>Laravel for Go</span><span>handlers/notes/notes.go</span></div>
+                <pre class="wb-code wb-code--go"><code>func Store(r *web.Request) *web.Response {
+  // routes/api.go: route.Post("/notes", notes.Store)
+  item := Note{ID: newUUIDv4(), Title: title, CreatedAt: now()}
+  return web.Created(item)
+}</code></pre>
               </div>
             </div>
             <div class="wb-gate">
-              <span class="wb-cmd">$ go-anything app gate</span>
-              <span class="wb-verdict"><span>notes-api 3/3 matched</span><span>exit 0</span></span>
+              <span class="wb-cmd">$ go-anything app verify</span>
+              <span class="wb-verdict"><span>uuid+rfc3339 normalized · 2/2 matched</span><span>exit 0</span></span>
             </div>
           </div>
 
           <div class="wb-panel" role="tabpanel" id="panel-ui" aria-labelledby="tab-ui" hidden>
             <div class="wb-split">
               <div class="wb-pane">
-                <div class="wb-file"><span>Baseline</span><span>legacy.mjs</span></div>
-                <pre class="wb-code wb-code--baseline"><code>const page = readFileSync(new URL("./page.html", import.meta.url));
-if (path === "/") return send(res, 200, "text/html", page);
-if (path === "/app.js") return send(res, 200, "text/javascript", script);</code></pre>
+                <div class="wb-file"><span>Strangler Fig</span><span>bootstrap/app.go</span></div>
+                <pre class="wb-code wb-code--baseline"><code>Packages: []laravel.Package{
+  goanything.New(func(cfg *goanything.Config) {
+    cfg.LegacyURL = "http://127.0.0.1:3000"
+    cfg.ShadowEnabled = true
+  }),
+}</code></pre>
               </div>
               <div class="wb-pane">
-                <div class="wb-file wb-file--go"><span>Go port</span><span>main.go</span></div>
-                <pre class="wb-code wb-code--go"><code>//go:embed page.html
-var page []byte
-
-//go:embed app.js
-var script []byte</code></pre>
+                <div class="wb-file wb-file--go"><span>Feature Flag Kill Switch</span><span>laravel CLI</span></div>
+                <pre class="wb-code wb-code--go"><code>$ laravel go-anything:status --json
+// All-method proxy + go.laravel.com/feature flags
+// Shadow diffs -> .go-anything/shadow/mismatches.jsonl</code></pre>
               </div>
             </div>
             <div class="wb-gate">
-              <span class="wb-cmd">$ go-anything app gate</span>
-              <span class="wb-verdict"><span>web-ui 2/2 matched</span><span>exit 0</span></span>
+              <span class="wb-cmd">$ go-anything obligations --check</span>
+              <span class="wb-verdict"><span>0 blockers · 0% fallback</span><span>exit 0</span></span>
             </div>
           </div>
 
           <div class="wb-panel" role="tabpanel" id="panel-int" aria-labelledby="tab-int" hidden>
             <div class="wb-split">
               <div class="wb-pane">
-                <div class="wb-file"><span>Loopback probe</span><span>browser-journey.json</span></div>
-                <pre class="wb-code wb-code--baseline"><code>GET  /            200  text/html
-GET  /app.js      200  text/javascript
-POST /api/notes   201  "café"
-GET  /api/notes   200  ["café"]</code></pre>
+                <div class="wb-file"><span>probe-http v2</span><span>checks/integration.json</span></div>
+                <pre class="wb-code wb-code--baseline"><code>POST   /api/notes              201  extract note_id
+GET    /api/notes/{{note_id}}  200  bound state
+DELETE /api/notes/{{note_id}}  204  verified
+GET    /api/notes/{{note_id}}  404  removed</code></pre>
               </div>
               <div class="wb-pane">
-                <div class="wb-file wb-file--go"><span>Standalone Go binary</span><span>main.go</span></div>
-                <pre class="wb-code wb-code--go"><code>ln, _ := net.Listen("tcp4", "127.0.0.1:0")
-fmt.Println(ln.Addr().(*net.TCPAddr).Port)
-// No Node.js on PATH. All 4 loopback requests match.</code></pre>
+                <div class="wb-file wb-file--go"><span>Permanent laraveltest</span><span>parity_generated_test.go</span></div>
+                <pre class="wb-code wb-code--go"><code>client := tests.New(t)
+client.Get("/api/notes").AssertStatus(200)
+// Standalone Go 1.27 binary · PATH=/nonexistent · 0 Node.js</code></pre>
               </div>
             </div>
             <div class="wb-gate">
-              <span class="wb-cmd">$ go-anything app gate</span>
-              <span class="wb-verdict"><span>6/6 app cases matched</span><span>exit 0</span></span>
+              <span class="wb-cmd">$ go-anything app lift --emit-tests</span>
+              <span class="wb-verdict"><span>laraveltest emitted · cutover.sh ready</span><span>exit 0</span></span>
             </div>
           </div>
 
           <div class="wb-meta">
-            <span>examples/notes-app-to-go</span>
-            <a href="https://github.com/erwin-rs/go-anything/releases/tag/v0.3.0">Version 0.3.0</a>
+            <span>examples/express-to-laravel-go</span>
+            <a href="https://github.com/erwin-rs/go-anything/releases">v1.0 · Laravel for Go</a>
           </div>
         </div>
       </div>
@@ -167,16 +169,18 @@ fmt.Println(ln.Addr().(*net.TCPAddr).Port)
             <h2>Install the CLI and skill</h2>
             <div class="split-grid">
               <div class="prose-stack">
-                <p>Install the CLI with a toolchain that meets the Go version in the module. Open the project you want to port with your coding agent.</p>
+                <p>Install Go 1.27+, the <a href="https://laravel.com/go/docs/installation">Laravel CLI</a>, and Go Anything. Run <code>doctor</code> and <code>setup --global</code> so your coding agent loads the modular skill and progressive language guides.</p>
                 <div class="inline-links">
-                  <a href="https://github.com/erwin-rs/go-anything/blob/v0.3.0/go.mod">go.mod</a>
+                  <a href="https://github.com/erwin-rs/go-anything/blob/main/go.mod">go.mod</a>
+                  <a href="https://laravel.com/go/docs/installation">Laravel for Go</a>
                   <a href="https://github.com/erwin-rs/go-anything/releases">Releases</a>
                 </div>
               </div>
               <div class="code-well">
-                <pre role="region" aria-label="Install and read the workflow" tabindex="0"><code>go install github.com/erwin-rs/go-anything/cmd/go-anything@v0.3.0
-go-anything skill</code></pre>
-                <p class="footnote">Tell your agent “Read the skill, migrate this app to Go, and verify each unit and the integration test.”</p>
+                <pre role="region" aria-label="Install and read the workflow" tabindex="0"><code>go install github.com/erwin-rs/go-anything/cmd/go-anything@latest
+go-anything doctor
+go-anything setup --global</code></pre>
+                <p class="footnote">Tell your agent “Run go-anything analyze, initialize a Laravel for Go workspace, migrate unit by unit behind the Strangler Fig proxy, and lift when obligations and gates pass.”</p>
               </div>
             </div>
           </div>
@@ -195,16 +199,16 @@ go-anything skill</code></pre>
             <h2>What you can migrate</h2>
             <div class="ledger-rows">
               <article class="ledger-row">
-                <h3>Whole applications</h3>
-                <p>Put the UI, API, and other components in one plan. Verify each part and check how they work together.</p>
+                <h3>Full-stack web apps &amp; frontends</h3>
+                <p>Migrate Next.js, Express, Django, Rails, or Laravel PHP apps to <strong>Laravel for Go</strong> (Inertia v3 + React + Tailwind v4 + Vite Plus or <code>resources/views</code>) and verify DOM/SEO with <code>probe-browser</code>.</p>
               </article>
               <article class="ledger-row">
-                <h3>Libraries and services</h3>
-                <p>Use a driver to record values, HTTP responses, or state changes.</p>
+                <h3>APIs, databases &amp; side effects</h3>
+                <p>Verify JSON contracts, <code>{{var}}</code> CRUD bindings, dynamic UUID/timestamp normalizers, SQLite/PostgreSQL snapshots (<code>probe-db</code>), and outbound HTTP/SMTP/FS <code>effects</code>.</p>
               </article>
               <article class="ledger-row">
-                <h3>Commands and scripts</h3>
-                <p>Run both implementations with the same arguments and input.</p>
+                <h3>Workers, workflows, CLIs &amp; libraries</h3>
+                <p>Port queues, cron schedules, durable <code>workflows/</code>, and console apps to Laravel for Go—or pick <code>go-library</code> / <code>go-minimal</code> for importable third-party Go modules.</p>
               </article>
             </div>
             <div class="inline-links">

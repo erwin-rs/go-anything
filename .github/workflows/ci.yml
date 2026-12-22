@@ -51,3 +51,6 @@ jobs:
       - name: Verify whole notes application migration
         if: runner.os != 'Windows'
         run: bash examples/notes-app-to-go/verify.sh
+      - name: Verify Node.js to Laravel for Go migration lifecycle
+        if: runner.os != 'Windows'
+        run: bash examples/express-to-laravel-go/verify.sh

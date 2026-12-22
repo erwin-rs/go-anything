@@ -153,6 +153,7 @@ func ProbeHTTPWithOptions(ctx context.Context, args []string, opts ProbeHTTPOpti
 
 	var base string
 	var cleanup func()
+	var srvStderr *boundedBuffer
 	if mode == "external" {
 		parsed, err := validateLoopbackBaseURL(srv.BaseURL)
 		if err != nil {
@@ -161,8 +162,12 @@ func ProbeHTTPWithOptions(ctx context.Context, args []string, opts ProbeHTTPOpti
 		base = parsed
 	} else {
 		var err error
-		base, cleanup, err = startProbeServer(ctx, mode, srv, args, stderr)
+		srvStderr = &boundedBuffer{limit: 16 << 10}
+		base, cleanup, err = startProbeServer(ctx, mode, srv, args, srvStderr)
 		if err != nil {
+			if srvStderr.Len() > 0 {
+				_, _ = stderr.Write(srvStderr.Bytes())
+			}
 			return err
 		}
 		defer cleanup()
@@ -190,6 +195,9 @@ func ProbeHTTPWithOptions(ctx context.Context, args []string, opts ProbeHTTPOpti
 
 	if mode != "port_stdout" {
 		if err := waitForProbeServer(ctx, client, base, srv); err != nil {
+			if srvStderr != nil && srvStderr.Len() > 0 {
+				_, _ = stderr.Write(srvStderr.Bytes())
+			}
 			return err
 		}
 	}
@@ -204,6 +212,9 @@ func ProbeHTTPWithOptions(ctx context.Context, args []string, opts ProbeHTTPOpti
 		}
 		obs, rawBody, respHeaders, respCookies, err := resolved.observe(ctx, client, base, remaining, srv.HashLargeBodiesOver)
 		if err != nil {
+			if srvStderr != nil && srvStderr.Len() > 0 {
+				_, _ = stderr.Write(srvStderr.Bytes())
+			}
 			return fmt.Errorf("request %d: %w", i+1, err)
 		}
 		remaining -= len(obs.Body)
@@ -824,3 +835,22 @@ func (p *portLine) Write(chunk []byte) (int, error) {
 	}
 	return len(chunk), nil
 }
+
+type boundedBuffer struct {
+	limit int
+	buf   bytes.Buffer
+}
+
+func (b *boundedBuffer) Write(p []byte) (int, error) {
+	if rem := b.limit - b.buf.Len(); rem > 0 {
+		if len(p) <= rem {
+			b.buf.Write(p)
+		} else {
+			b.buf.Write(p[:rem])
+		}
+	}
+	return len(p), nil
+}
+
+func (b *boundedBuffer) Len() int      { return b.buf.Len() }
+func (b *boundedBuffer) Bytes() []byte { return b.buf.Bytes() }

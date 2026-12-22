@@ -18,6 +18,7 @@ Commands:
   capture Capture one side of all units and the integration manifest.
   gate    Require current matching evidence for every unit and integration.
   verify  Capture both sides again and run the whole-application gate.
+  lift    Verify 0% fallback & 0 blockers, run Go checks, emit laraveltest suite, and write cutover.sh.
 
 Each command accepts --root and --plan (default migration-app.json).
 `
@@ -30,9 +31,12 @@ func runApp(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	name := args[0]
 	command := "app " + name
 	switch name {
-	case "status", "capture", "gate", "verify":
+	case "status", "capture", "gate", "verify", "lift":
 	default:
 		return fail(stderr, "app", fmt.Errorf("unknown command %q", name))
+	}
+	if name == "lift" {
+		return runAppLift(ctx, args[1:], stdout, stderr)
 	}
 	flags := flag.NewFlagSet(command, flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
@@ -78,6 +82,37 @@ func runApp(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		code = result.ExitCode()
 	}
 	return writeResult(stdout, stderr, command, result, code)
+}
+
+func runAppLift(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("app lift", flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	var opts migrate.LiftOptions
+	flags.StringVar(&opts.Root, "root", ".", "project root directory")
+	flags.StringVar(&opts.Plan, "plan", migrate.DefaultPlan, "app plan path relative to project root")
+	flags.StringVar(&opts.TargetDir, "target", "", "target Go/Laravel Go directory relative to root")
+	flags.BoolVar(&opts.EmitTests, "emit-tests", false, "generate permanent laraveltest parity tests from verified HTTP cases")
+	flags.BoolVar(&opts.WriteCutover, "write-cutover", false, "generate interactive migration/cutover.sh script")
+	flags.BoolVar(&opts.AllowFallbacks, "allow-fallbacks", false, "allow lift even if fallback-journal.jsonl is non-empty")
+	flags.BoolVar(&opts.SkipGoChecks, "skip-go-checks", false, "skip running gofmt/go vet/go test -race in target dir")
+	if err := flags.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			fmt.Fprintln(stdout, "Usage: go-anything app lift [options]")
+			flags.SetOutput(stdout)
+			flags.PrintDefaults()
+			return 0
+		}
+		return fail(stderr, "app lift", err)
+	}
+	report, err := migrate.LiftApp(ctx, opts)
+	if err != nil {
+		return fail(stderr, "app lift", err)
+	}
+	code := 0
+	if !report.Ready {
+		code = 1
+	}
+	return writeResult(stdout, stderr, "app lift", report, code)
 }
 
 const httpProbeUsage = `Usage: go-anything probe-http [options] [-- <server> [args...]]

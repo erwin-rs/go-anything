@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "unit": "crud-journey",
+  "normalize": {
+    "masks": ["uuid", "rfc3339"],
+    "json_semantic": true
+  },
+  "cases": [
+    {
+      "id": "create-read-delete-note",
+      "stdin": "{\"requests\":[{\"name\":\"create\",\"method\":\"POST\",\"path\":\"/api/notes\",\"headers\":{\"Content-Type\":\"application/json\"},\"body\":\"{\\\"title\\\":\\\"State Binding Test\\\"}\",\"response_headers\":[\"Content-Type\"],\"extract\":{\"note_id\":\"json:$.id\"}},{\"method\":\"GET\",\"path\":\"/api/notes/{{note_id}}\",\"response_headers\":[\"Content-Type\"]},{\"method\":\"GET\",\"path\":\"/api/notes\",\"response_headers\":[\"Content-Type\"]},{\"method\":\"DELETE\",\"path\":\"/api/notes/{{note_id}}\"},{\"method\":\"GET\",\"path\":\"/api/notes/{{note_id}}\",\"response_headers\":[\"Content-Type\"]}]}",
+      "expected_exit_code": 0,
+      "baseline": {
+        "argv": ["./go-anything", "probe-http", "--ready", "/up", "--", "node", "legacy.mjs"],
+        "inputs": ["legacy.mjs"]
+      },
+      "candidate": {
+        "argv": ["./go-anything", "probe-http", "--ready", "/up", "--", "./notes-laravel"],
+        "env": {
+          "APP_ENV": "testing",
+          "APP_KEY": "base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+        },
+        "inputs": ["notes-laravel", "laravel-app/handlers/notes/notes.go"]
+      }
+    }
+  ]
+}

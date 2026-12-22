@@ -75,14 +75,14 @@
             <div class="split-grid">
               <div class="prose-stack">
                 <ol class="steps-list">
-                  <li><div>Inventariá las rutas, los comandos, las tareas y las dependencias. Definí qué debe conservar el reemplazo y qué necesita para ejecutarse.</div></li>
-                  <li><div>Creá <code>migration-app.json</code> con las unidades en orden, un manifiesto de casos por unidad y un manifiesto de integración obligatorio. Indicá las dependencias entre unidades con <code>depends_on</code>.</div></li>
-                  <li><div>Capturá el comportamiento del original antes de hacer cambios. El agente consulta la documentación de la versión objetivo de Go, implementa el reemplazo, lo compila y lo prueba.</div></li>
+                  <li><div>Corré <code>go-anything analyze</code> y <code>go-anything init</code> para detectar frameworks, rutas, tablas, jobs y encaje en <strong>Laravel for Go</strong>, y registrá los ADRs en <code>migration/DECISIONS.md</code>.</div></li>
+                  <li><div>Sincronizá <code>go-anything obligations --sync</code>, montá <code>github.com/erwin-rs/go-anything/laravel</code> como front door Strangler Fig y bloqueá el contrato baseline con <code>contract --write</code>.</div></li>
+                  <li><div>Migrá ola por ola sobre <strong>Laravel for Go</strong> (Go 1.27+), diagnosticá con <code>diff</code>, medí con <code>bench</code> y cerrá con <code>app lift --emit-tests --write-cutover</code> al llegar a 0% fallback.</div></li>
                 </ol>
                 <div class="inline-links">
-                  <a href="https://github.com/erwin-rs/go-anything/blob/v0.3.0/skills/go-anything/SKILL.md">SKILL.md</a>
-                  <a href="https://go.dev/doc/toolchain">Versiones de Go</a>
-                  <a href="https://go.dev/wiki/CodeReviewComments">Revisión de código en Go</a>
+                  <a href="https://github.com/erwin-rs/go-anything/blob/main/skills/go-anything/SKILL.md">SKILL.md</a>
+                  <a href="https://laravel.com/go/docs/installation">Laravel for Go</a>
+                  <a href="https://go.dev/doc/toolchain">Go 1.27+</a>
                 </div>
               </div>
               <div class="role-compare" aria-label="Responsabilidades del agente y de Go Anything CLI">
@@ -124,12 +124,15 @@
                 <p>El gate devuelve 0 si los casos coinciden, 1 si encuentra diferencias y 2 si la evidencia es inválida, falta o está desactualizada.</p>
               </div>
               <div class="code-well">
-                <pre role="region" aria-label="Comandos para migrar una aplicación" tabindex="0"><code>go-anything inventory --root .
-go-anything app status
+                <pre role="region" aria-label="Comandos para migrar una aplicación" tabindex="0"><code>go-anything analyze --root .
+go-anything init --profile laravel-fullstack
+go-anything obligations --sync
 go-anything app capture --side baseline
-# El agente implementa, compila y prueba el reemplazo.
-go-anything app capture --side candidate
-go-anything app gate</code></pre>
+go-anything contract --write
+# El agente migra sobre Laravel for Go con Strangler Fig.
+go-anything app verify
+go-anything diff --manifest checks/notes-api.json
+go-anything app lift --emit-tests --write-cutover</code></pre>
               </div>
             </div>
           </div>
@@ -147,11 +150,11 @@ go-anything app gate</code></pre>
           <div class="folio-body">
             <div class="split-grid">
               <div class="prose-stack">
-                <h2>Registrá secuencias HTTP</h2>
-                <p><code>probe-http</code> usa la biblioteca estándar de Go para iniciar un servidor local en loopback, ejecutar solicitudes en orden con cookies compartidas y registrar el código de estado, los encabezados seleccionados y el cuerpo exacto. El servidor informa el puerto en su primera línea de salida estándar.</p>
-                <p>Para verificar el renderizado, la accesibilidad y las interacciones, agregá pruebas en un navegador. Si tu objetivo es una app independiente, probá el binario en el entorno de destino sin el runtime original.</p>
+                <h2>HTTP v2, DB, navegador y side effects</h2>
+                <p><code>probe-http</code> v2 levanta servidores reales con <code>PORT</code>/<code>SERVER_PORT</code> + <code>--ready /up</code>, soporta headers, multipart, bindings <code>{{var}}</code> y normalizadores (<code>uuid</code>, <code>rfc3339</code>, <code>csrf</code>, <code>laravel_cookie</code>, <code>json_semantic</code>).</p>
+                <p>Sumá <code>probe-db</code> (SQLite/PostgreSQL), <code>probe-browser</code> (DOM y SEO en Chrome headless), <code>effects</code> (sinks locales HTTP/SMTP/FS) y <code>record-traffic</code> para generar casos desde tráfico real.</p>
                 <div class="inline-links">
-                  <a href="/go-anything/es/pruebas/#notes-app">Reproducí el ejemplo de notas</a>
+                  <a href="/go-anything/es/pruebas/#notes-app">Reproducí el ejemplo sobre Laravel for Go</a>
                 </div>
               </div>
               <div class="prose-stack">

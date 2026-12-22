@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "unit": "web-ui",
+  "cases": [
+    {
+      "id": "home-page",
+      "stdin": "{\"requests\":[{\"method\":\"GET\",\"path\":\"/\",\"response_headers\":[\"Content-Type\"]}]}",
+      "expected_exit_code": 0,
+      "baseline": {
+        "argv": ["./go-anything", "probe-http", "--ready", "/up", "--", "node", "legacy.mjs"],
+        "inputs": ["legacy.mjs"]
+      },
+      "candidate": {
+        "argv": ["./go-anything", "probe-http", "--ready", "/up", "--", "./notes-laravel"],
+        "env": {
+          "APP_ENV": "testing",
+          "APP_KEY": "base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+        },
+        "inputs": ["notes-laravel", "laravel-app/routes/web.go"]
+      }
+    }
+  ]
+}

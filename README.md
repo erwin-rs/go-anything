@@ -2,112 +2,118 @@
 
 ![Go Anything. Migrate code to Go with a coding agent and verify the result.](docs/assets/cover.webp)
 
-Go Anything, formerly Anything Go, is an open-source CLI, MCP server, and coding agent skill for migrating code to Go. Give a coding agent a project to rewrite in Go, from one function to a complete website or service. The agent inventories, implements, and tests the port. Go Anything collects the evidence, tracks unfinished units, and checks the replacement against the original on the same cases.
+Go Anything is an open-source, **agent-first migration engine**, MCP server, modular skill suite, and official **Laravel for Go** companion package for migrating backends, APIs, frontends, workers, routines, CLIs, and whole applications to **Go 1.27+ powered by [Laravel for Go](https://laravel.com/go/docs/installation)**.
 
-[Project site](https://erwin-rs.github.io/go-anything/) · [Migration workflow](https://erwin-rs.github.io/go-anything/workflow/) · [Reproducible tests](https://erwin-rs.github.io/go-anything/verification/) · [Español](https://erwin-rs.github.io/go-anything/es/)
+Give a coding agent any codebase to migrate to Go. Go Anything analyzes frameworks, routes, database tables, jobs, and dependencies against Laravel for Go, scaffolds the migration workspace, mounts a **Strangler Fig Front Door** (`github.com/erwin-rs/go-anything/laravel`) with feature-flag kill switches and shadow mirroring, verifies HTTP/DB/browser/side-effect parity with reproducible evidence, tracks obligations to zero blockers, benchmarks performance, and lifts the finished app into a standalone production Laravel for Go binary with permanent `laraveltest` regression tests.
 
-## Use with an agent
+[Project site](https://erwin-rs.github.io/go-anything/) · [Migration workflow](https://erwin-rs.github.io/go-anything/workflow/) · [Reproducible tests](https://erwin-rs.github.io/go-anything/verification/) · [Español](https://erwin-rs.github.io/go-anything/es/) · [Laravel for Go Docs](https://laravel.com/go/docs/installation)
 
-Install a Go toolchain that meets the minimum in [go.mod](go.mod), then install the CLI. Put your Go binary directory (`GOBIN` or, when unset, `GOPATH/bin`) on `PATH`. [Go installation guide](https://go.dev/doc/install)
+## Why Laravel for Go (`go.laravel.com`)?
+
+When agents migrate real applications to bare `net/http`, they reinvent routing, validation, sessions, CSRF, auth, ORM/migrations, queues, durable workflows, scheduling, frontend bundling, and testing on every rewrite. **Laravel for Go** (Go 1.27+, built directly on `net/http`) gives coding agents a single idiomatic, predictable full-stack architecture — complete with `AGENTS.md`, 8 official skills, offline version-matched docs (`docs-path.sh`), Inertia v3 + React + Tailwind v4 + Vite Plus, PostgreSQL/SQLite/MySQL migrations, `go.laravel.com/feature`, `go.laravel.com/workflow`, `go.laravel.com/ai`, and `laraveltest`.
+
+Supported target profiles (`go-anything init --list-profiles`):
+- **`laravel-fullstack`** *(default)* — Web apps, SaaS, frontend + backend (Inertia v3 + React + Tailwind v4 + Vite Plus or `resources/views/`)
+- **`laravel-api`** — Stateless REST/JSON APIs, microservices, webhooks, AI services
+- **`laravel-worker`** — Queues, cron routines, daemons, bots, durable multi-step `workflows/`
+- **`laravel-cli`** — Console applications with flags, prompts, tables, progress bars, and `laraveltest.Command`
+- **`laravel-package`** — Reusable `laravel.Package` Go modules
+- **`go-library` / `go-minimal`** — Explicit escape hatches for third-party importable Go libraries (which cannot use module name `app`) or zero-dependency micro-utilities
+
+## Quick Start with a Coding Agent
+
+Install Go **1.27+**, the [Laravel CLI](https://laravel.com/go/docs/installation#installing-the-laravel-cli), and `go-anything`:
 
 ```sh
-go install github.com/erwin-rs/go-anything/cmd/go-anything@v0.3.0
-go-anything --version
+go install github.com/erwin-rs/go-anything/cmd/go-anything@latest
+go-anything doctor
+go-anything setup --global
 ```
 
-Open your codebase with a coding agent that can read and edit files and run commands. Give it a request like this, or share the [migration skill](skills/go-anything/SKILL.md) directly.
+Open your legacy project with your coding agent (Claude Code, Codex, Antigravity, Cursor, OpenCode) and prompt:
 
-> Read `go-anything skill`. Migrate this project to a standalone Go application. Inventory what it does, record the original behavior, and build and test the port. Work through the migration plan until its units and the integration gate pass. Report verified behavior and any remaining dependencies.
+> Run `go-anything doctor` and `go-anything skill`. Analyze this project with `go-anything analyze`, grill me on architectural decisions (`migration/DECISIONS.md`), scaffold a Laravel for Go migration workspace with `go-anything init`, lock baseline contracts, port unit by unit behind the Strangler Fig front door, and verify every unit, obligation, and integration check until `go-anything app lift` passes.
 
-**Before porting, check the documentation for your target version.** Go and its libraries evolve. We recommend [installing Context7 MCP](https://context7.com/docs/installation) in your agent to retrieve current, version-specific documentation and examples. Context7 is optional. If it's unavailable, continue with the [official Go documentation](https://go.dev/doc/). For idioms and review guidance, see the Go project's [Code Review Comments](https://go.dev/wiki/CodeReviewComments).
+**Always read current version-matched docs:** inside every Laravel for Go project, run `.agents/skills/writing-laravel-go-apps/scripts/docs-path.sh` to load offline docs matching your exact `go.laravel.com` version, and optionally configure [Context7 MCP](https://context7.com/docs/installation) (`/laravel/go-framework`).
 
-## Migrate a whole application
+## Official Laravel for Go Companion Package (`github.com/erwin-rs/go-anything/laravel`)
 
-The agent creates a version 1 `migration-app.json` with an application ID, an ordered list of units, and a required integration manifest. Give each unit its own existing-format case manifest. An optional `depends_on` list points to earlier units and lets a new session follow the same order.
+During an incremental migration, install the official `laravel.Package` inside your Laravel for Go app (`bootstrap/app.go`):
 
-```json
-{
-  "version": 1,
-  "app": "notes",
-  "units": [
-    {"id": "notes-api", "manifest": "checks/notes-api.json"},
-    {"id": "web-ui", "manifest": "checks/web-ui.json", "depends_on": ["notes-api"]}
-  ],
-  "integration": {"id": "browser-journey", "manifest": "checks/browser-journey.json"}
+```go
+import (
+	laravel "go.laravel.com"
+	goanything "github.com/erwin-rs/go-anything/laravel"
+)
+
+func Options() laravel.Options {
+	return laravel.Options{
+		Packages: []laravel.Package{
+			goanything.New(func(cfg *goanything.Config) {
+				cfg.LegacyURL = "http://127.0.0.1:3000" // or GO_ANYTHING_LEGACY_URL
+				cfg.Units = []goanything.Unit{
+					{ID: "notes-api", Prefixes: []string{"/api/notes"}, EnabledByDefault: true},
+				}
+				cfg.ShadowEnabled = true // or GO_ANYTHING_SHADOW=true
+			}),
+		},
+		Routes: laravel.Routes{Web: routes.Web, API: routes.API, Health: "/up"},
+	}
 }
 ```
 
-Use `go-anything app status` to find the first unfinished unit. Once the contracts are in place, run `go-anything app capture --side baseline` before making changes. Capture candidates one at a time with `go-anything capture --manifest <path> --side candidate` or in a batch with `go-anything app capture --side candidate`. Use `go-anything app gate` to check saved evidence, or `go-anything app verify` to capture both sides and gate in one command after both builds are available. Pass `--root` or `--plan` for another project or plan.
+- **All-Method Strangler Fig Proxy**: Proxies unmatched `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`, and `HEAD` requests transparently to `LegacyURL` while recording `.go-anything/fallback-journal.jsonl`.
+- **Feature-Flag & Env Kill Switches**: Roll out or roll back any migrated unit at runtime via `go.laravel.com/feature` (`go_anything.unit.<id>`) or `GO_ANYTHING_UNIT_<ID>=legacy`.
+- **Shadow Mirroring**: Asynchronously mirrors safe requests to legacy and writes divergences to `.go-anything/shadow/mismatches.jsonl`.
+- **Console Commands**: `laravel go-anything:status --json` and `laravel go-anything:fallbacks --json`.
+- **Clean Removal on Lift**: `go-anything app lift --emit-tests --write-cutover` verifies 0% fallback and 0 open obligations, runs `gofmt` / `go vet` / `go test -race ./...`, generates permanent `tests/feature/parity_generated_test.go` (`laraveltest`), and writes `migration/cutover.sh`.
 
-The app gate reports all units plus integration. Exit code 2 means at least one check is missing or invalid, even when another measured comparison differs. The report identifies which cases and units need work. Build and run the standalone candidate in its target environment before handing it over.
+## Full Command Surface
 
-### Verify a site or backend over HTTP
+| Phase | Commands | Purpose |
+| :--- | :--- | :--- |
+| **Discover & Plan** | `doctor`, `analyze`, `init`, `obligations`, `explain <topic>` | Verify toolchain, detect frameworks/routes/tables/jobs/Rosetta Stone fit, scaffold ADRs & `MAP.md`, track obligations, read progressive language trap guides. |
+| **Record & Lock** | `record-traffic`, `capture`, `app capture`, `contract --write` | Auto-record live proxy traffic into `probe-http` fixtures, run deterministic double-captures (Manifest v1 & v2), lock immutable SHA-256 baseline contracts. |
+| **Verify Parity** | `probe-http` v2, `probe-db`, `probe-browser`, `effects`, `fuzz --traps` | Standard servers (`PORT`/`SERVER_PORT` + `--ready /up`), response bindings (`{{var}}`), multipart uploads, normalizers (`uuid`, `rfc3339`, `csrf`, `laravel_cookie`, `json_semantic`), SQLite/Postgres snapshots, headless Chrome DOM/SEO, outbound HTTP/SMTP/FS sinks, and cross-language trap suites. |
+| **Diagnose & Ship** | `diff [--redact]`, `compare`, `gate`, `app gate`, `app verify`, `next`, `rules`, `bench`, `report`, `app lift` | Actionable JSONPath/HTTP/unified diffs + root-cause grouping, deterministic next-step guidance, persistent `RULES.md`, latency/binary benchmarks, PR Markdown reports, and whole-app lift. |
 
-`probe-http` starts a trusted local server that binds to loopback and prints its port on the first stdout line. Given a sequence, it makes requests in order with a shared cookie jar and records status, selected headers, and response bytes. The same request sequence works with the original runtime and a Go binary.
-
-```sh
-printf '%s' '{"requests":[{"path":"/","response_headers":["Content-Type"]}]}' |
-  go-anything probe-http -- ./server
-```
-
-In each request, set `path` and optionally `method` (GET by default), `headers`, `body` or `body_base64`, and `response_headers`. The probe does not follow redirects. It supports up to 24 requests and 32 KiB of response bodies in a sequence. Use it in case manifests and declare the server source, fixtures, and nested local executables as inputs. See the [complete notes website migration](examples/notes-app-to-go).
-
-## Verify a migration
-
-1. Run `inventory` and pick an observable unit. For a CLI, use its commands directly. For functions, libraries, services, and jobs, build small test drivers that exercise the same contract and emit stable results. For HTTP, that could include status, selected headers, and response bytes.
-2. Write a version 1 `migration.json` in the project root with a `unit` and ordered `cases`. Each case has an `id`, optional UTF-8 `stdin`, `timeout_ms`, and `expected_exit_code`, and a `baseline` and `candidate`. Each side has a direct `argv` array, an optional working directory `dir` relative to the root, and root-relative `inputs` to fingerprint. Use paths such as `./candidate` for local executables. Bare names are resolved on `PATH`. [CLI manifest](examples/python-to-go/migration.json) · [HTTP manifest](examples/node-http-to-go/migration.json)
-3. Capture the original, write and build the Go replacement, then capture the candidate and run the checks. Set `expected_exit_code` to 0 for test drivers that use nonzero exit codes to signal test setup or transport errors. Drivers can report application-level failures in their output.
-4. Test deployment and any side effects you depend on. For a phased rollout, verify that switching to Go and switching back both work. For a standalone migration, test the packaged Go app in the target environment without the original runtime.
-
-```sh
-go-anything inventory --root .
-go-anything capture --root . --side baseline
-# Write, test, and build the Go replacement.
-go-anything capture --root . --side candidate
-go-anything compare --root .
-go-anything gate --root .
-```
-
-Pass `--manifest path/to/migration.json` to `capture`, `compare`, or `gate` to select another manifest under the project root. Evidence is stored in `.anything-go/<unit>/` so existing captures can still be used after upgrading from Anything Go v0.1.0. Each capture executes the selected commands twice with the caller's permissions and environment. Use trusted manifests.
+Evidence lives in `.go-anything/<unit>/` (with automatic backward-compatible reads from legacy `.anything-go/` captures).
 
 | Gate exit code | Meaning |
 | --- | --- |
-| `0` | Every recorded case matches in stdout, stderr, and exit status. |
-| `1` | At least one recorded case differs. |
-| `2` | Validation failed, for example because evidence is missing or stale. |
+| `0` | Every recorded case matches (and any contract lock holds). |
+| `1` | At least one recorded case differs (`go-anything diff` shows exact root cause). |
+| `2` | Validation failed (missing/stale evidence, manifest drift, or execution error). |
 
-A passing gate covers the cases and observations you recorded. Include contract-relevant side effects in the drivers or verify them in separate tests.
+## Checked End-to-End Examples
 
-## Run the checked examples
+All examples run in isolated temporary directories, inject deliberate regressions to prove the gate catches them, and verify standalone Go execution with `PATH=/nonexistent`:
 
-Clone [the repository](https://github.com/erwin-rs/go-anything) and run these scripts from its root. Both examples use temporary directories and fail if the gate accepts an intentionally divergent build.
-
-| Example | Run | Checks |
+| Example | Run | What It Proves |
 | --- | --- | --- |
-| [Python CLI to Go](examples/python-to-go) | `./examples/python-to-go/demo.sh` | Stdout, stderr, stable nonzero exit, opt-in, rollback, and standalone Go binary. Requires Go, Python 3, and POSIX shell tools. |
-| [Node.js notes website and API to Go](examples/notes-app-to-go) | `./examples/notes-app-to-go/verify.sh` | Independent units, stateful integration, and a standalone Go deployment. Requires Go, Node.js, and POSIX shell tools. |
-| [Node.js HTTP service to Go](examples/node-http-to-go) | `./examples/node-http-to-go/verify.sh` | Requests over loopback, status, headers, binary response bytes, and probe failure handling. Requires Go, Node.js with built-in `fetch`, and POSIX shell tools. |
+| **[Node.js API & Web -> Laravel for Go](examples/express-to-laravel-go)** | `./examples/express-to-laravel-go/verify.sh` | Real **Laravel for Go (`go.laravel.com v0.4.0`)** target, `analyze`, Manifest v2 normalizers (`uuid`, `rfc3339`, `json_semantic`), `probe-http` v2 (`--ready /up`, `Content-Type` headers, `{{note_id}}` CRUD bindings), `contract --write`, `bench`, `report`, JSONPath `diff`, `app lift --emit-tests --write-cutover`, `laraveltest` feature tests, and standalone binary without Node.js. |
+| [Python CLI -> Go](examples/python-to-go) | `./examples/python-to-go/demo.sh` | Stdout, stderr, stable nonzero exit, opt-in, rollback, and standalone Go binary. |
+| [Node.js notes website -> Go](examples/notes-app-to-go) | `./examples/notes-app-to-go/verify.sh` | Ordered units, stateful integration, and standalone Go binary. |
+| [Node.js HTTP service -> Go](examples/node-http-to-go) | `./examples/node-http-to-go/verify.sh` | Loopback status, headers, binary response bytes, and probe failure rejection. |
 
-## Connect an MCP client
+## MCP Server
 
-For a local stdio client, use `go-anything` as the command and `["mcp", "--root", "/absolute/path/to/project"]` as its arguments. For Codex CLI:
+Connect any local stdio MCP client (`--allow-exec` enables `capture`, `app_capture`, and `app_verify`; without it the server is strictly read-only):
 
 ```sh
-codex mcp add go-anything -- go-anything mcp --root /absolute/path/to/project
+codex mcp add go-anything -- go-anything mcp --root /absolute/path/to/project --allow-exec
 ```
 
-The server serves the guide at `go-anything://workflow/skill` and offers read-only `inventory`, `compare`, `gate`, and `app_status` tools. Add `--allow-exec` to enable `capture`, `app_capture`, and `app_verify`. App tools return a report with `ready`, unit evidence, and integration status. MCP gate returns `ready: false` for a measured difference and a tool error for failed validation.
+- **Resources**: `go-anything://workflow/skill` plus every progressive topic (`go-anything://docs/laravel-go`, `strangler-fig`, `whole-app`, `frontends`, `databases`, `lang/js-ts`, `lang/python`, `lang/php-laravel`, `lang/ruby-rails`, `lang/jvm-dotnet`).
+- **Read-only tools**: `inventory`, `analyze`, `obligations_check`, `next`, `rules`, `doctor`, `compare`, `diff`, `gate`, `contract`, `app_status`, `app_gate`.
+- **Execution tools (`--allow-exec`)**: `capture`, `app_capture`, `app_verify`.
 
 ## Inicio rápido en español
 
-Instalá la CLI con el comando de arriba y abrí tu proyecto con tu agente de código. Podés pedirle:
+Instalá Go 1.27+, la [Laravel CLI](https://laravel.com/go/docs/installation#installing-the-laravel-cli) y `go-anything`, y pedile a tu agente de código:
 
-> Leé la guía con `go-anything skill`. Usá Go Anything para migrar **[parte del proyecto]** a Go. Capturá el comportamiento original, implementá el reemplazo, corré las pruebas y verificá la comparación con `go-anything gate`.
+> Corré `go-anything doctor` y `go-anything skill`. Analizá este proyecto con `go-anything analyze`, haceme las preguntas de arquitectura (`migration/DECISIONS.md`), inicializá el destino sobre **Laravel for Go** (`go-anything init`), bloqueá los contratos baseline, migrando unidad por unidad con Strangler Fig hasta pasar `go-anything app gate`, `go-anything obligations --check` y `go-anything app lift`.
 
-Go y sus bibliotecas cambian. Te recomendamos [instalar Context7 MCP](https://context7.com/docs/installation) para que tu agente consulte documentación y ejemplos de la versión que usás. Si no podés o preferís omitirlo, seguí con la [documentación oficial de Go](https://go.dev/doc/).
+## License and Acknowledgments
 
-## License and acknowledgments
-
-Go Anything is available under the [MIT License](LICENSE). The incremental migration workflow was inspired by [Rust Anything](https://github.com/erkamyaman/rust-anything). The tool-and-evidence handoff for agents was inspired by [REA](https://github.com/morluto/rea). The MCP server uses the [official Go SDK](https://github.com/modelcontextprotocol/go-sdk).
-
-The workshop graphics adapt the Go Gopher designed by Renee French. [Artwork credits and prompts](docs/assets/ARTWORK.md).
+MIT License ([LICENSE](LICENSE)). Built for Go 1.27+ and [Laravel for Go](https://laravel.com/go/docs/installation). Inspired by [Rust Anything](https://github.com/erkamyaman/rust-anything) and [REA](https://github.com/morluto/rea). MCP server powered by the [official Go SDK](https://github.com/modelcontextprotocol/go-sdk).

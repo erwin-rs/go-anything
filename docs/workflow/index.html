@@ -75,14 +75,14 @@
             <div class="split-grid">
               <div class="prose-stack">
                 <ol class="steps-list">
-                  <li><div>Inventory routes, commands, jobs, and dependencies. Define what the Go port must keep and what it needs to run.</div></li>
-                  <li><div>Write <code>migration-app.json</code> with units in order, a case manifest for each unit, and a required integration manifest. Declare unit order with <code>depends_on</code>.</div></li>
-                  <li><div>Capture the original behavior before making changes. Your agent checks docs for the target Go version, writes the port, builds it, and runs its tests.</div></li>
+                  <li><div>Run <code>go-anything analyze</code> and <code>go-anything init</code> to detect frameworks, routes, tables, jobs, and Laravel for Go fit, then settle ADRs in <code>migration/DECISIONS.md</code>.</div></li>
+                  <li><div>Sync <code>go-anything obligations --sync</code>, mount <code>github.com/erwin-rs/go-anything/laravel</code> as a Strangler Fig front door, and lock baseline contracts with <code>contract --write</code>.</div></li>
+                  <li><div>Port wave by wave onto <strong>Laravel for Go</strong> (Go 1.27+), inspect structured <code>diff</code>s, benchmark with <code>bench</code>, and run <code>app lift --emit-tests --write-cutover</code> at 0% fallback.</div></li>
                 </ol>
                 <div class="inline-links">
-                  <a href="https://github.com/erwin-rs/go-anything/blob/v0.3.0/skills/go-anything/SKILL.md">SKILL.md</a>
-                  <a href="https://go.dev/doc/toolchain">Go toolchains</a>
-                  <a href="https://go.dev/wiki/CodeReviewComments">Go code review guidance</a>
+                  <a href="https://github.com/erwin-rs/go-anything/blob/main/skills/go-anything/SKILL.md">SKILL.md</a>
+                  <a href="https://laravel.com/go/docs/installation">Laravel for Go</a>
+                  <a href="https://go.dev/doc/toolchain">Go 1.27+</a>
                 </div>
               </div>
               <div class="role-compare" aria-label="Coding agent and Go Anything CLI responsibilities">
@@ -124,12 +124,15 @@
                 <p>The gate exits 0 when cases match, 1 when a difference is found, and 2 when evidence is invalid, missing, or stale.</p>
               </div>
               <div class="code-well">
-                <pre role="region" aria-label="Commands to migrate an app" tabindex="0"><code>go-anything inventory --root .
-go-anything app status
+                <pre role="region" aria-label="Commands to migrate an app" tabindex="0"><code>go-anything analyze --root .
+go-anything init --profile laravel-fullstack
+go-anything obligations --sync
 go-anything app capture --side baseline
-# Your agent writes, builds, and tests the Go port.
-go-anything app capture --side candidate
-go-anything app gate</code></pre>
+go-anything contract --write
+# Port units onto Laravel for Go behind Strangler Fig.
+go-anything app verify
+go-anything diff --manifest checks/notes-api.json
+go-anything app lift --emit-tests --write-cutover</code></pre>
               </div>
             </div>
           </div>
@@ -147,11 +150,11 @@ go-anything app gate</code></pre>
           <div class="folio-body">
             <div class="split-grid">
               <div class="prose-stack">
-                <h2>Record HTTP sequences</h2>
-                <p><code>probe-http</code> uses the Go standard library to start a loopback server, run requests in order with shared cookies, and record status, selected headers, and exact response bytes. The server prints its port on the first line of stdout.</p>
-                <p>Add browser tests for rendering, accessibility, and interacting with the page. For a standalone app, run the built artifact in its target environment without the original runtime.</p>
+                <h2>HTTP v2, DB, browser &amp; side effects</h2>
+                <p><code>probe-http</code> v2 starts standard servers via <code>PORT</code>/<code>SERVER_PORT</code> + <code>--ready /up</code>, supports headers, multipart uploads, <code>{{var}}</code> response bindings, and Manifest v2 normalizers (<code>uuid</code>, <code>rfc3339</code>, <code>csrf</code>, <code>laravel_cookie</code>, <code>json_semantic</code>).</p>
+                <p>Pair it with <code>probe-db</code> (SQLite/PostgreSQL snapshots), <code>probe-browser</code> (headless Chrome DOM &amp; SEO), <code>effects</code> (HTTP/SMTP/FS sinks), and <code>record-traffic</code> to capture fixtures from live requests.</p>
                 <div class="inline-links">
-                  <a href="/go-anything/verification/#notes-app">Reproduce the notes app migration</a>
+                  <a href="/go-anything/verification/#notes-app">Reproduce the Laravel for Go migration</a>
                 </div>
               </div>
               <div class="prose-stack">

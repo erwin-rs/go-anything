@@ -65,8 +65,8 @@
 
       <div class="container hero-grid">
         <div class="hero-copy">
-          <h1>Migrá apps a Go.</h1>
-          <p class="lede">Describí qué querés migrar. Tu agente hace el inventario del proyecto y escribe el reemplazo en Go. La CLI registra y compara el comportamiento que definan los casos de prueba.</p>
+          <h1>Migrá cualquier cosa a Go.</h1>
+          <p class="lede">Describí qué querés migrar: backends, APIs, frontends, workers, rutinas o apps enteras. Tu agente construye sobre <strong>Laravel for Go</strong> (Go 1.27+) con Strangler Fig mientras Go Anything verifica paridad HTTP, DB, browser y side effects.</p>
           <div class="actions">
             <a class="btn" href="#install">Instalá la CLI</a>
             <a class="action-link" href="/go-anything/es/pruebas/">Ver las pruebas</a>
@@ -152,8 +152,8 @@ fmt.Println(ln.Addr().(*net.TCPAddr).Port)
           </div>
 
           <div class="wb-meta">
-            <span>examples/notes-app-to-go</span>
-            <a href="https://github.com/erwin-rs/go-anything/releases/tag/v0.3.0">Versión 0.3.0</a>
+            <span>examples/express-to-laravel-go</span>
+            <a href="https://github.com/erwin-rs/go-anything/releases">v1.0 · Laravel for Go</a>
           </div>
         </div>
       </div>
@@ -166,16 +166,18 @@ fmt.Println(ln.Addr().(*net.TCPAddr).Port)
             <h2>Instalá la CLI y la guía</h2>
             <div class="split-grid">
               <div class="prose-stack">
-                <p>Instalá la CLI con la versión de Go indicada en el módulo. Abrí el proyecto que querés migrar con tu agente.</p>
+                <p>Instalá Go 1.27+, la <a href="https://laravel.com/go/docs/installation">Laravel CLI</a> y Go Anything. Corré <code>doctor</code> y <code>setup --global</code> para instalar la skill modular y las guías por lenguaje en tu agente.</p>
                 <div class="inline-links">
-                  <a href="https://github.com/erwin-rs/go-anything/blob/v0.3.0/go.mod">go.mod</a>
+                  <a href="https://github.com/erwin-rs/go-anything/blob/main/go.mod">go.mod</a>
+                  <a href="https://laravel.com/go/docs/installation">Laravel for Go</a>
                   <a href="https://github.com/erwin-rs/go-anything/releases">Versiones</a>
                 </div>
               </div>
               <div class="code-well">
-                <pre role="region" aria-label="Instalación y guía" tabindex="0"><code>go install github.com/erwin-rs/go-anything/cmd/go-anything@v0.3.0
-go-anything skill</code></pre>
-                <p class="footnote">Decile a tu agente «Leé la guía, migrá esta app a Go y verificá cada unidad y la integración».</p>
+                <pre role="region" aria-label="Instalación y guía" tabindex="0"><code>go install github.com/erwin-rs/go-anything/cmd/go-anything@latest
+go-anything doctor
+go-anything setup --global</code></pre>
+                <p class="footnote">Decile a tu agente «Analizá este repo con go-anything analyze, inicializá un proyecto Laravel for Go, migrando unidad por unidad detrás del proxy Strangler Fig hasta pasar app lift».</p>
               </div>
             </div>
           </div>
@@ -194,16 +196,16 @@ go-anything skill</code></pre>
             <h2>Qué podés migrar</h2>
             <div class="ledger-rows">
               <article class="ledger-row">
-                <h3>Aplicaciones completas</h3>
-                <p>Agrupá la interfaz, la API y otros componentes en un plan. Comprobá cada uno y verificá cómo funcionan juntos.</p>
+                <h3>Apps full-stack y frontends</h3>
+                <p>Migrá Next.js, Express, Django, Rails o Laravel PHP a <strong>Laravel for Go</strong> (Inertia v3 + React + Tailwind v4 + Vite Plus o <code>resources/views</code>) con verificación real en navegador (<code>probe-browser</code>).</p>
               </article>
               <article class="ledger-row">
-                <h3>Bibliotecas y servicios</h3>
-                <p>Usá un adaptador para registrar valores, respuestas HTTP o cambios de estado.</p>
+                <h3>APIs, bases de datos y side effects</h3>
+                <p>Comprobá contratos JSON, bindings <code>{{var}}</code>, normalizadores (UUID, timestamp, CSRF), snapshots de SQLite/PostgreSQL (<code>probe-db</code>) y <code>effects</code> (HTTP, SMTP y archivos).</p>
               </article>
               <article class="ledger-row">
-                <h3>Comandos y scripts</h3>
-                <p>Ejecutá ambas versiones con los mismos argumentos y datos de entrada.</p>
+                <h3>Workers, rutinas, CLIs y bibliotecas</h3>
+                <p>Migrá colas, crons, <code>workflows/</code> duraderos y CLIs a Laravel for Go, o elegí <code>go-library</code> / <code>go-minimal</code> para módulos Go importables.</p>
               </article>
             </div>
             <div class="inline-links">
