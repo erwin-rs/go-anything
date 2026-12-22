@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -135,7 +136,7 @@ func TestLegacyEvidenceDirBackwardCompatibility(t *testing.T) {
 	capture(t, root, "candidate")
 
 	// Move evidence from .go-anything to legacy .anything-go and verify Compare still succeeds.
-	if err := os.Rename(root+"/"+evidenceDir, root+"/"+legacyEvidenceDir); err != nil {
+	if err := os.Rename(filepath.Join(root, evidenceDir), filepath.Join(root, legacyEvidenceDir)); err != nil {
 		t.Fatal(err)
 	}
 	comp, err := Compare(t.Context(), root, fixtureManifest)

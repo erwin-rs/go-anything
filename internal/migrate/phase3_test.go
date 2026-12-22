@@ -143,8 +143,15 @@ pathlib.Path(os.environ["OUT_FILE"]).write_text("saved")
 }
 
 func TestProbeDBSQLiteAndRecordTraffic(t *testing.T) {
-	if _, err := exec.LookPath("python3"); err != nil {
-		t.Skip("requires python3")
+	pyBin := ""
+	for _, candidate := range []string{"python3", "python"} {
+		if p, err := exec.LookPath(candidate); err == nil && exec.CommandContext(t.Context(), p, "-c", "import sqlite3").Run() == nil {
+			pyBin = p
+			break
+		}
+	}
+	if pyBin == "" {
+		t.Skip("requires working python3/python with sqlite3")
 	}
 	tmp := t.TempDir()
 	dbFile := filepath.Join(tmp, "app.sqlite")
@@ -161,9 +168,9 @@ conn.commit()
 	spec := fmt.Sprintf(`{
 		"driver": "sqlite",
 		"dsn": %q,
-		"workload_argv": ["python3", %q, %q],
+		"workload_argv": [%q, %q, %q],
 		"normalize": {"masks": ["uuid", "rfc3339"]}
-	}`, dbFile, setupScript, dbFile)
+	}`, dbFile, pyBin, setupScript, dbFile)
 
 	var out bytes.Buffer
 	if err := ProbeDB(t.Context(), strings.NewReader(spec), &out); err != nil {

@@ -153,12 +153,16 @@ func snapshotSQLite(ctx context.Context, dbPath string, tables []string, norm No
 	if _, err := os.Stat(dbPath); err != nil {
 		return nil, fmt.Errorf("sqlite file %q: %w", dbPath, err)
 	}
-	// Prefer sqlite3 CLI if installed, else fall back to python3 stdlib sqlite3.
+	// Prefer sqlite3 CLI if installed, else fall back to python3/python stdlib sqlite3.
 	if sqliteBin, err := exec.LookPath("sqlite3"); err == nil {
 		return snapshotSQLiteCLI(ctx, sqliteBin, dbPath, tables, norm)
 	}
-	if pyBin, err := exec.LookPath("python3"); err == nil {
-		return snapshotSQLitePython(ctx, pyBin, dbPath, tables, norm)
+	for _, py := range []string{"python3", "python"} {
+		if pyBin, err := exec.LookPath(py); err == nil {
+			if exec.CommandContext(ctx, pyBin, "-c", "import sqlite3").Run() == nil {
+				return snapshotSQLitePython(ctx, pyBin, dbPath, tables, norm)
+			}
+		}
 	}
 	return nil, errors.New("sqlite snapshot requires sqlite3 or python3 on PATH")
 }

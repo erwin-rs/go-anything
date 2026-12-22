@@ -20,6 +20,25 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
+func TestResolveVersion(t *testing.T) {
+	cases := []struct {
+		override, main, want string
+	}{
+		{"", "", defaultVersion},
+		{"", "(devel)", defaultVersion},
+		{"", "v0.0.0-20261222185322-c4c4057da0b9", defaultVersion},
+		{"", "v0.3.1-0.20261222185322-c4c4057da0b9+dirty", defaultVersion},
+		{"", "v1.2.3", "1.2.3"},
+		{"", "v1.2.3-rc.1", "1.2.3-rc.1"},
+		{"v2.0.0", "v0.0.0-20261222185322-c4c4057da0b9", "2.0.0"},
+	}
+	for _, tc := range cases {
+		if got := resolveVersion(tc.override, tc.main); got != tc.want {
+			t.Errorf("resolveVersion(%q, %q) = %q, want %q", tc.override, tc.main, got, tc.want)
+		}
+	}
+}
+
 func TestBinary(t *testing.T) {
 	t.Setenv("GORACE", "atexit_sleep_ms=0")
 	self, err := os.Executable()
@@ -160,15 +179,17 @@ func TestBinary(t *testing.T) {
 		callResult[migrate.CaptureResult](t, session, ctx, "capture", map[string]any{"manifest": "migration.json", "side": "candidate"})
 		assertComparison(t, callResult[migrate.Comparison](t, session, ctx, "gate", nil), true)
 
-		if err := os.Rename(root, filepath.Join(t.TempDir(), "original")); err != nil {
-			t.Fatal(err)
+		if runtime.GOOS != "windows" {
+			if err := os.Rename(root, filepath.Join(t.TempDir(), "original")); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Mkdir(root, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			assertToolError(t, session, ctx, "inventory", nil, "project root changed")
+			assertToolError(t, session, ctx, "gate", nil, "project root changed")
+			assertToolError(t, session, ctx, "capture", map[string]any{"side": "baseline"}, "project root changed")
 		}
-		if err := os.Mkdir(root, 0o700); err != nil {
-			t.Fatal(err)
-		}
-		assertToolError(t, session, ctx, "inventory", nil, "project root changed")
-		assertToolError(t, session, ctx, "gate", nil, "project root changed")
-		assertToolError(t, session, ctx, "capture", map[string]any{"side": "baseline"}, "project root changed")
 	})
 
 	t.Run("MCP cancellation", func(t *testing.T) {

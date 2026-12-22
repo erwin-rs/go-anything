@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"regexp"
 	"runtime/debug"
 	"strings"
 	"syscall"
@@ -20,19 +21,28 @@ import (
 
 const defaultVersion = "1.0.0"
 
-var buildVersion string
+var (
+	buildVersion    string
+	pseudoVersionRE = regexp.MustCompile(`(?:^v?0\.0\.0-|\d{14}-[0-9a-f]{12})`)
+)
 
-func currentVersion() string {
-	if v := strings.TrimSpace(buildVersion); v != "" {
+func resolveVersion(override, mainVersion string) string {
+	if v := strings.TrimSpace(override); v != "" {
 		return strings.TrimPrefix(v, "v")
 	}
-	if info, ok := debug.ReadBuildInfo(); ok {
-		v := strings.TrimSpace(info.Main.Version)
-		if v != "" && v != "(devel)" && !strings.Contains(v, "+dirty") && !strings.Contains(v, "-0.") {
-			return strings.TrimPrefix(v, "v")
-		}
+	v := strings.TrimSpace(mainVersion)
+	if v != "" && v != "(devel)" && !strings.Contains(v, "+dirty") && !pseudoVersionRE.MatchString(v) {
+		return strings.TrimPrefix(v, "v")
 	}
 	return defaultVersion
+}
+
+func currentVersion() string {
+	var mainVersion string
+	if info, ok := debug.ReadBuildInfo(); ok {
+		mainVersion = info.Main.Version
+	}
+	return resolveVersion(buildVersion, mainVersion)
 }
 
 const usage = `Usage: go-anything <command> [options]
