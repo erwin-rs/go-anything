@@ -1,0 +1,40 @@
+Third-Party Pre-Built Animation Libraries (MIT / ISC Licenses)
+==============================================================
+
+All animations on this site come from unmodified, pre-built open-source libraries:
+
+1. Animate.css 3.7.2 — MIT License
+   https://github.com/animate-css/animate.css
+
+2. Hover.css 2.1.1 — MIT License
+   https://github.com/IanLunn/Hover
+
+3. AOS (Animate On Scroll) 2.3.4 — MIT License
+   https://github.com/michalsnik/aos
+
+4. Magic.css 1.4.8 — MIT License
+   https://github.com/miniMAC/magic
+
+5. CSShake 1.7.0 — MIT License
+   https://github.com/elrumordelaluz/csshake
+
+6. @loadingio/loading.css 3.2.1 — MIT License
+   https://github.com/loadingio/loading.css
+
+7. @loadingio/transition.css 3.0.0 — MIT License
+   https://github.com/loadingio/transition.css
+
+8. Splitting 1.1.0 — MIT License
+   https://github.com/shshaw/Splitting
+
+9. VanillaTilt 1.8.1 — MIT License
+   https://github.com/micku7zu/vanilla-tilt.js
+
+10. particles.js 2.0.0 — MIT License
+    https://github.com/VincentGarreau/particles.js
+
+11. canvas-confetti 1.9.4 — ISC License
+    https://github.com/catdad/canvas-confetti
+
+12. rough-notation 0.5.1 — MIT License
+    https://github.com/rough-stuff/rough-notation

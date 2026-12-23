@@ -1,0 +1,147 @@
+/* Layout and layering glue for third-party MIT/ISC animation libraries.
+   Zero custom @keyframes are defined here; all animations come from vendored
+   Animate.css, Hover.css, AOS, Magic.css, CSShake, Loading.css, Transition.css,
+   Splitting, VanillaTilt, Particles.js, Canvas Confetti, and Rough Notation. */
+
+html, body {
+  overflow-x: clip;
+}
+
+#hyper-particles {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0.58;
+}
+
+header {
+  z-index: 50;
+}
+
+header:not(.site-header) {
+  position: relative;
+}
+
+/* Preserve flex layout on elements that also use Hover.css classes */
+.bar .brand.hvr-wobble-horizontal,
+.actions a[class*="hvr-"],
+.agent-actions .copy[class*="hvr-"],
+.github[class*="hvr-"],
+.text-link[class*="hvr-"],
+.choices button[class*="hvr-"],
+.btn[class*="hvr-"],
+a.row[class*="hvr-"],
+summary[class*="hvr-"] {
+  display: inline-flex;
+}
+
+.choices button[class*="hvr-"],
+summary[class*="hvr-"],
+a.row[class*="hvr-"] {
+  display: flex;
+}
+
+/* Ensure Splitting.js keeps words intact and inherits exact colors */
+.splitting .word {
+  display: inline-block;
+  white-space: nowrap;
+  color: inherit;
+}
+
+.splitting .char {
+  display: inline-block;
+  color: inherit;
+  will-change: transform;
+  cursor: default;
+}
+
+/* Loading.css elements stay inline-friendly without breaking baselines */
+.ld {
+  display: inline-block;
+}
+
+svg.ld, img.ld {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* Keep hover.css sweep/bounce pseudo-elements cleanly clipped on rounded buttons */
+[class*="hvr-bounce-to-"],
+[class*="hvr-sweep-to-"],
+[class*="hvr-shutter-"] {
+  overflow: hidden;
+  border-radius: 7px;
+}
+
+/* Floating motion control bar */
+.hyper-controls {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  font: 600 12px/1.2 system-ui, -apple-system, sans-serif;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(12, 16, 30, 0.84);
+  color: #f8fafc;
+}
+
+.hyper-controls[data-mode="light"] {
+  background: rgba(255, 252, 245, 0.9);
+  color: #182032;
+  border-color: rgba(24, 32, 50, 0.2);
+  box-shadow: 0 6px 20px rgba(24, 32, 50, 0.14);
+}
+
+.hyper-controls button {
+  all: unset;
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font: inherit;
+  color: inherit;
+  background: rgba(128, 128, 128, 0.16);
+}
+
+.hyper-controls button:hover,
+.hyper-controls button:focus-visible {
+  background: rgba(128, 128, 128, 0.32);
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Full pause support for user toggle or OS reduced-motion preference */
+body.hyper-paused *,
+body.hyper-paused *::before,
+body.hyper-paused *::after {
+  animation-play-state: paused !important;
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}
+
+body.hyper-paused #hyper-particles {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:not(.hyper-force-on) *,
+  body:not(.hyper-force-on) *::before,
+  body:not(.hyper-force-on) *::after {
+    animation-play-state: paused !important;
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+  body:not(.hyper-force-on) #hyper-particles {
+    display: none !important;
+  }
+}

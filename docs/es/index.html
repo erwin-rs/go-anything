@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>Go Anything | Migrá software a Go con agentes de código</title>
-  <meta name="description" content="CLI open-source y guía para migrar software a Go con agentes de código. Inventariá la app, migrando cada unidad y verificando el comportamiento.">
+  <meta name="description" content="CLI open-source y guía para migrar software a Go con agentes de código. Inventariá la app, migrá cada unidad a Go y comprobá que se comporte igual que el original.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://erwin-rs.github.io/go-anything/es/">
   <link rel="alternate" hreflang="en" href="https://erwin-rs.github.io/go-anything/">
@@ -16,7 +16,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Red+Hat+Mono:wght@400;700&display=swap">
+  <link rel="stylesheet" href="../assets/vendor/animate.min.css">
+  <link rel="stylesheet" href="../assets/vendor/hover-min.css">
+  <link rel="stylesheet" href="../assets/vendor/aos.css">
+  <link rel="stylesheet" href="../assets/vendor/magic.min.css">
+  <link rel="stylesheet" href="../assets/vendor/csshake.min.css">
+  <link rel="stylesheet" href="../assets/vendor/loading.min.css">
+  <link rel="stylesheet" href="../assets/vendor/transition.min.css">
+  <link rel="stylesheet" href="../assets/vendor/splitting.css">
   <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/vendor/hyper-motion.css">
   <meta property="og:site_name" content="Go Anything">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_AR">
@@ -31,7 +40,14 @@
   <meta name="twitter:card" content="summary_large_image">
   <script>document.documentElement.classList.add("js");</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://erwin-rs.github.io/go-anything/#website","url":"https://erwin-rs.github.io/go-anything/","name":"Go Anything","inLanguage":["en","es"]},{"@type":"SoftwareSourceCode","@id":"https://erwin-rs.github.io/go-anything/#source","name":"Go Anything","alternateName":"Anything Go","url":"https://erwin-rs.github.io/go-anything/","codeRepository":"https://github.com/erwin-rs/go-anything","programmingLanguage":"Go","license":"https://github.com/erwin-rs/go-anything/blob/main/LICENSE","author":{"@type":"Person","name":"erwin-rs","url":"https://github.com/erwin-rs"},"description":"An open-source migration CLI and skill for coding agents. Port commands, services, and whole applications to Go and verify the behavior against the original."},{"@type":"WebPage","@id":"https://erwin-rs.github.io/go-anything/es/#page","url":"https://erwin-rs.github.io/go-anything/es/","name":"Go Anything","description":"CLI open-source y guía para migrar software a Go con agentes de código. Inventariá la app, migrando cada unidad y verificando el comportamiento.","inLanguage":"es","isPartOf":{"@id":"https://erwin-rs.github.io/go-anything/#website"},"about":{"@id":"https://erwin-rs.github.io/go-anything/#source"}}]}</script>
+  <script defer src="../assets/vendor/aos.js"></script>
+  <script defer src="../assets/vendor/splitting.min.js"></script>
+  <script defer src="../assets/vendor/vanilla-tilt.min.js"></script>
+  <script defer src="../assets/vendor/confetti.browser.js"></script>
+  <script defer src="../assets/vendor/particles.js"></script>
+  <script defer src="../assets/vendor/rough-notation.iife.js"></script>
   <script defer src="../assets/site.js"></script>
+  <script defer src="../assets/vendor/hyper-motion.js" data-theme="goanything"></script>
 </head>
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
@@ -232,7 +248,7 @@ go-anything setup --global</code></pre>
               </div>
               <div class="faq-item">
                 <dt>¿Hace falta Context7?</dt>
-                <dd>Es opcional. Si está configurado, el agente puede buscar documentación para la versión elegida. También puede usar la <a href="https://go.dev/doc/">documentación oficial de Go</a>.</dd>
+                <dd>No. Si ya lo tenés configurado, tu agente puede buscar documentación para la versión elegida; si no, usa directamente la <a href="https://go.dev/doc/">documentación oficial de Go</a>.</dd>
               </div>
               <div class="faq-item">
                 <dt>¿Tiene que ser una optimización?</dt>

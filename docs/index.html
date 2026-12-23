@@ -17,7 +17,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Red+Hat+Mono:wght@400;700&display=swap">
+  <link rel="stylesheet" href="assets/vendor/animate.min.css">
+  <link rel="stylesheet" href="assets/vendor/hover-min.css">
+  <link rel="stylesheet" href="assets/vendor/aos.css">
+  <link rel="stylesheet" href="assets/vendor/magic.min.css">
+  <link rel="stylesheet" href="assets/vendor/csshake.min.css">
+  <link rel="stylesheet" href="assets/vendor/loading.min.css">
+  <link rel="stylesheet" href="assets/vendor/transition.min.css">
+  <link rel="stylesheet" href="assets/vendor/splitting.css">
   <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/vendor/hyper-motion.css">
   <meta property="og:site_name" content="Go Anything">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
@@ -32,7 +41,14 @@
   <meta name="twitter:card" content="summary_large_image">
   <script>document.documentElement.classList.add("js");</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://erwin-rs.github.io/go-anything/#website","url":"https://erwin-rs.github.io/go-anything/","name":"Go Anything","inLanguage":["en","es"]},{"@type":"SoftwareSourceCode","@id":"https://erwin-rs.github.io/go-anything/#source","name":"Go Anything","alternateName":"Anything Go","url":"https://erwin-rs.github.io/go-anything/","codeRepository":"https://github.com/erwin-rs/go-anything","programmingLanguage":"Go","license":"https://github.com/erwin-rs/go-anything/blob/main/LICENSE","author":{"@type":"Person","name":"erwin-rs","url":"https://github.com/erwin-rs"},"description":"An open-source migration CLI and skill for coding agents. Port commands, services, and whole applications to Go and verify the behavior against the original."},{"@type":"WebPage","@id":"https://erwin-rs.github.io/go-anything/#page","url":"https://erwin-rs.github.io/go-anything/","name":"Go Anything","description":"An open-source migration CLI and skill for coding agents. Port commands, services, and whole applications to Go and verify the behavior against the original.","inLanguage":"en","isPartOf":{"@id":"https://erwin-rs.github.io/go-anything/#website"},"about":{"@id":"https://erwin-rs.github.io/go-anything/#source"}}]}</script>
+  <script defer src="assets/vendor/aos.js"></script>
+  <script defer src="assets/vendor/splitting.min.js"></script>
+  <script defer src="assets/vendor/vanilla-tilt.min.js"></script>
+  <script defer src="assets/vendor/confetti.browser.js"></script>
+  <script defer src="assets/vendor/particles.js"></script>
+  <script defer src="assets/vendor/rough-notation.iife.js"></script>
   <script defer src="assets/site.js"></script>
+  <script defer src="assets/vendor/hyper-motion.js" data-theme="goanything"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -67,7 +83,7 @@
       <div class="container hero-grid">
         <div class="hero-copy">
           <h1>Migrate anything to Go.</h1>
-          <p class="lede">Describe what you want to migrate—backends, APIs, frontends, workers, or whole apps. Your coding agent builds on <strong>Laravel for Go</strong> (Go 1.27+) behind a Strangler Fig front door while Go Anything verifies HTTP, DB, browser, and side-effect parity.</p>
+          <p class="lede">Pick what you want to move to Go: a backend, an API, a frontend, background workers, or the whole app. Your coding agent builds on <strong>Laravel for Go</strong> (Go 1.27+) behind a Strangler Fig proxy while Go Anything checks HTTP, DB, browser, and side-effect parity.</p>
           <div class="actions">
             <a class="btn" href="#install">Install the CLI</a>
             <a class="action-link" href="/go-anything/verification/">See test results</a>
@@ -208,7 +224,7 @@ go-anything setup --global</code></pre>
               </article>
               <article class="ledger-row">
                 <h3>Workers, workflows, CLIs &amp; libraries</h3>
-                <p>Port queues, cron schedules, durable <code>workflows/</code>, and console apps to Laravel for Go—or pick <code>go-library</code> / <code>go-minimal</code> for importable third-party Go modules.</p>
+                <p>Port queues, cron schedules, durable <code>workflows/</code>, and console apps to Laravel for Go, or pick <code>go-library</code> / <code>go-minimal</code> for importable Go modules.</p>
               </article>
             </div>
             <div class="inline-links">
@@ -235,7 +251,7 @@ go-anything setup --global</code></pre>
               </div>
               <div class="faq-item">
                 <dt>Do I need Context7?</dt>
-                <dd>It is optional. A configured agent can use it to find docs for the selected version. It can also use the <a href="https://go.dev/doc/">official Go documentation</a>.</dd>
+                <dd>No. If you have Context7 configured, your agent can pull version-specific docs from it, or fall back to the <a href="https://go.dev/doc/">official Go documentation</a>.</dd>
               </div>
               <div class="faq-item">
                 <dt>Does the port have to be an optimization?</dt>

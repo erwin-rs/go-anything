@@ -1,6 +1,6 @@
 # Go Anything by erwin-rs
 
-> Go Anything is an open-source, agent-first Go migration CLI, stdio MCP server, modular skill suite, and official Laravel for Go companion package (`github.com/erwin-rs/go-anything/laravel`). It helps coding agents migrate backends, APIs, frontends, workers, routines, CLIs, and entire applications to Go 1.27+ powered by Laravel for Go (`go.laravel.com`).
+> Go Anything is an open-source Go migration CLI, stdio MCP server, modular skill suite, and Laravel for Go companion package (`github.com/erwin-rs/go-anything/laravel`). Coding agents use it to move backends, APIs, frontends, workers, routines, CLIs, and whole apps onto Go 1.27+ with Laravel for Go (`go.laravel.com`).
 
 ## Core Workflow
 
