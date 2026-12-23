@@ -18,7 +18,7 @@ jobs:
             go_file: go.mod
           - os: ubuntu-latest
             go_version: stable
-          - os: macos-latest
+          - os: macos-15-intel
             go_version: stable
           - os: windows-latest
             go_version: stable
@@ -54,3 +54,12 @@ jobs:
       - name: Verify Node.js to Laravel for Go migration lifecycle
         if: runner.os != 'Windows'
         run: bash examples/express-to-laravel-go/verify.sh
+      - name: Cross-build the macOS Apple Silicon binary
+        if: runner.os == 'macOS'
+        env:
+          GOOS: darwin
+          GOARCH: arm64
+          CGO_ENABLED: '0'
+        run: |
+          go build -o "$RUNNER_TEMP/go-anything-arm64" ./cmd/go-anything
+          file "$RUNNER_TEMP/go-anything-arm64" | grep -q arm64

@@ -1,11 +1,5 @@
-/* Balanced UX Motion Orchestrator
- * Uses 5 unmodified, pre-built open-source (MIT/ISC) libraries with restraint:
- *   1. AOS 2.3.4             — one-time smooth fade-up scroll reveals (once: true)
- *   2. Animate.css 3.7.2     — fast, subtle entrances on hero, tab switch, and FAQ open
- *   3. Hover.css 2.1.1       — quiet hover cues (hvr-float, hvr-forward, hvr-underline-from-center)
- *   4. Rough Notation 0.5.1  — single subtle underline on 1–2 focal hero phrases
- *   5. Canvas Confetti 1.9.4 — tiny confirmation burst only when clicking a Copy button
- */
+/* Effects from Animate.css, AOS, Hover.css, Rough Notation and canvas-confetti.
+ * See LICENSES-ANIMATIONS.txt for authors and upstream distributions. */
 (function () {
   "use strict";
 
@@ -35,187 +29,175 @@
   const scriptEl = document.currentScript || document.querySelector('script[src*="hyper-motion.js"]');
   const themeName = (scriptEl && scriptEl.dataset.theme) || document.documentElement.dataset.hyperTheme || "clicraft";
   const theme = THEMES[themeName] || THEMES.clicraft;
-  const reducedMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const preference = matchMedia("(prefers-reduced-motion: reduce)");
+  const root = document.documentElement;
+  const all = (selector) => [...document.querySelectorAll(selector)];
+  const disabled = () => preference.matches || root.hasAttribute("data-motion-off");
+  const animations = new WeakMap();
 
-  function animateOnce(el, animName) {
-    if (!el || reducedMotion) return;
-    const classes = ["animated", "fast", animName];
-    el.classList.remove(...classes);
-    void el.offsetWidth;
+  function play(el, effect, delay = 0) {
+    if (!el || disabled()) return;
+    animations.get(el)?.();
+    const classes = ["animated", "fast", effect];
+    const done = (e) => {
+      if (e && e.target !== el) return;
+      clearTimeout(timer);
+      el.classList.remove(...classes);
+      el.style.removeProperty("animation-delay");
+      el.removeEventListener("animationend", done);
+      animations.delete(el);
+    };
+    const timer = setTimeout(done, 1400 + delay);
+    animations.set(el, done);
+    el.addEventListener("animationend", done);
+    el.style.animationDelay = delay + "ms";
     el.classList.add(...classes);
-    const done = () => el.classList.remove(...classes);
-    el.addEventListener("animationend", done, { once: true });
-    setTimeout(done, 850);
   }
 
-  function confirmCopyBurst(btn) {
-    if (reducedMotion || typeof window.confetti !== "function" || !btn) return;
-    const r = btn.getBoundingClientRect();
-    const x = Math.min(0.95, Math.max(0.05, (r.left + r.width / 2) / window.innerWidth));
-    const y = Math.min(0.92, Math.max(0.08, (r.top + r.height / 2) / window.innerHeight));
-    window.confetti({
-      particleCount: 16,
-      spread: 42,
-      startVelocity: 20,
-      scalar: 0.72,
-      gravity: 1.15,
-      ticks: 110,
-      origin: { x, y },
-      colors: theme.confetti,
-      disableForReducedMotion: true
-    });
+  function entrance() {
+    const effects = {
+      clicraft: ["bounceInDown", "zoomIn"],
+      docpress: ["flipInX", "rotateInDownRight"],
+      goanything: ["fadeInLeft", "zoomInRight"],
+      mercadolibre: ["bounceInLeft", "jackInTheBox"],
+      tiendanube: ["zoomInDown", "bounceInRight"]
+    };
+    const [title, art] = effects[themeName] || effects.clicraft;
+    play(document.querySelector("main h1, h1"), title);
+    play(document.querySelector(".hero .lead, .hero .intro, .hero .lede, .hero .wrap > p, .hero-copy .lede, .subhero .lead, main > .intro"), "fadeInUp", 120);
+    play(document.querySelector(".hero img, .hero .art, .workbench"), art, 60);
+    play(document.querySelector(".hero .actions, .hero-copy .actions, .subhero .actions, .hero [data-copy]"), "bounceIn", 240);
+    all("header nav a, header .languages a, header .langs a").forEach((a,i) => play(a, "fadeInDown", 50 * (i % 6)));
+    all(".tag, .eyebrow, .wb-bar .wb-count, .hero-stage .badge").forEach((e) => play(e,"flipInX",120));
   }
 
-  function wireHero() {
-    if (reducedMotion) return;
-    const h1 = document.querySelector("main h1");
-    const lead = document.querySelector(".hero p, .hero-copy .lede, .intro .lede, .intro .lead, .subhero .lead");
-    const actions = document.querySelector(".hero .actions, .hero-copy .actions, .subhero .actions");
-    const media = document.querySelector(".hero img:not(.landscape), .hero .art, .workbench");
-
-    if (h1) animateOnce(h1, "fadeInUp");
-    if (lead) setTimeout(() => animateOnce(lead, "fadeIn"), 90);
-    if (actions) setTimeout(() => animateOnce(actions, "fadeIn"), 160);
-    if (media) setTimeout(() => animateOnce(media, "fadeIn"), 140);
-  }
-
-  function wireHoverCues() {
-    // Quiet underline glide on top navigation links
-    document.querySelectorAll("header nav a:not(.github):not(.repo):not(.nav-gh)").forEach((a) => {
-      a.classList.add("hvr-underline-from-center");
-    });
-
-    // Subtle lift on primary buttons and action links (safe with ::before icons like .copy)
-    document.querySelectorAll(".primary, .btn, .copy, .github, .repo, .nav-gh, .agent-actions button, .code-actions button").forEach((el) => {
-      el.classList.add("hvr-float");
-    });
-
-    // Subtle rightward nudge on secondary links, list rows, and FAQ summaries
-    document.querySelectorAll(".secondary, .action-link, .text-link, .inline-links a, a.row, details > summary").forEach((el) => {
-      el.classList.add("hvr-forward");
-    });
-  }
-
-  function wireInteractiveTransitions() {
-    // Crisp fade-in when switching example or workbench tabs
-    document.querySelectorAll(".choices button, .wb-tab").forEach((tab) => {
+  function interactive() {
+    const cues = [
+      ["header nav a, .languages a, .langs a, footer a", "hvr-underline-from-center"],
+      [".primary, .btn, .copy, .github, .repo, .nav-gh, .code-actions button, [data-copy]", "hvr-bob"],
+      [".secondary, .action-link, .text-link, .inline-links a, a.row, details > summary", "hvr-forward"],
+      [".choices button, .wb-tab, .nav-toggle", "hvr-pop"],
+      ["header .brand, header .logo, .hero .art", "hvr-grow-rotate"]
+    ];
+    for (const [selector, cls] of cues) {
+      all(selector).forEach(el => el.classList.add(cls));
+    }
+    all(".choices button, .wb-tab").forEach((tab, i) => {
       tab.addEventListener("click", () => {
-        const targetId = tab.getAttribute("aria-controls");
-        const panel = targetId ? document.getElementById(targetId) : null;
-        if (panel) animateOnce(panel, "fadeIn");
+        const id = tab.getAttribute("aria-controls") || tab.dataset.demo;
+        const panel = id && document.getElementById(id);
+        play(panel, ["fadeInUp","flipInX","zoomIn"][i % 3]);
+        play(tab.querySelector("svg, .wb-count"), "rubberBand");
       });
     });
-
-    // Crisp fade-in when opening FAQ / detail panels
-    document.querySelectorAll("details").forEach((det) => {
-      det.addEventListener("toggle", () => {
-        if (!det.open) return;
-        const content = det.querySelector("p, pre, div");
-        if (content) animateOnce(content, "fadeIn");
+    all("details").forEach((el,i) => el.addEventListener("toggle", () => {
+      if (el.open) play(el.querySelector("p, pre, div, ul"), i % 2 ? "fadeInLeft" : "fadeInDown");
+    }));
+    all("main h2, .hero img:not(.landscape), .hero-stage .wb-file").forEach((el) => {
+      el.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse" && !animations.has(el)) play(el, el.matches("img") ? "tada" : "pulse");
       });
     });
-
-    // Tasteful mini confetti confirmation ONLY on Copy actions
-    document.querySelectorAll(".copy, [data-copy], .code-actions button, #copy").forEach((btn) => {
-      btn.addEventListener("click", () => confirmCopyBurst(btn));
-    });
-  }
-
-  function wireScrollReveals() {
-    if (reducedMotion) return;
-    // Apply gentle one-time fade-up to major content blocks, avoiding blend-mode image wrappers
-    const selectors = [
-      ".agent-card",
-      ".installation > div",
-      ".installation img",
-      ".steps > div",
-      ".split > div",
-      ".ledger-row",
-      ".role-col",
-      ".prompt",
-      ".sample",
-      ".upgrade",
-      ".sheet",
-      ".code-well",
-      ".console",
-      ".card",
-      ".table-wrap",
-      ".faq-item",
-      ".stats-strip > div"
-    ].join(", ");
-
-    document.querySelectorAll(selectors).forEach((el, i) => {
-      if (el.hasAttribute("data-aos") || el.hasAttribute("data-reveal")) return;
-      if (el.closest(".hero, .hero-stage")) return;
-      if (el.querySelector && el.querySelector("img.plate")) return;
-      el.setAttribute("data-aos", "fade-up");
-      el.setAttribute("data-aos-delay", String((i % 3) * 55));
-    });
-
-    const details = document.querySelectorAll("details");
-    if (details.length <= 24) {
-      details.forEach((det, i) => {
-        if (det.closest(".hero, .hero-stage") || det.hasAttribute("data-aos")) return;
-        det.setAttribute("data-aos", "fade-up");
-        det.setAttribute("data-aos-delay", String((i % 3) * 45));
-      });
-    }
-
-    if (typeof window.AOS !== "undefined" && typeof window.AOS.init === "function") {
-      window.AOS.init({
-        duration: 460,
-        easing: "ease-out-cubic",
-        once: true,
-        mirror: false,
-        offset: 40,
-        disable: () => reducedMotion
-      });
-    }
-  }
-
-  function wireFocalUnderline() {
-    if (reducedMotion || !window.RoughNotation || typeof window.RoughNotation.annotate !== "function") return;
-    // Highlight at most 2 focal phrases per page, drawn once and left steady
-    const targets = [
-      ...document.querySelectorAll(".hero-copy strong, .hero p strong, .flow strong, .wb-verdict span:first-child")
-    ].slice(0, 2);
-
-    targets.forEach((el) => {
-      try {
-        const ann = window.RoughNotation.annotate(el, {
-          type: "underline",
-          color: theme.accent,
-          strokeWidth: 2,
-          padding: 2,
-          animationDuration: 650,
-          iterations: 1,
-          multiline: true
+    // The site's own copy handler publishes a success or failure message.
+    all(".copy, [data-copy], .code-actions button, #copy").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (disabled()) return;
+        play(btn.querySelector("svg"), "bounce");
+        const status = document.getElementById("status") || btn.closest(".code-actions") || btn;
+        const observer = new MutationObserver(() => {
+          if (!/copied|copiad|copiou|copiaste/i.test(status.textContent)) return;
+          observer.disconnect();
+          if (disabled() || typeof window.confetti !== "function") return;
+          const r = btn.getBoundingClientRect();
+          window.confetti({
+            particleCount: 48, spread: 72, startVelocity: 26, ticks: 135,
+            scalar: 0.78, colors: theme.confetti, disableForReducedMotion: true,
+            origin: {x: (r.left+r.width/2)/innerWidth, y: (r.top+r.height/2)/innerHeight}
+          });
         });
-        const io = new IntersectionObserver((entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              ann.show();
-              io.disconnect();
-              break;
-            }
-          }
-        }, { threshold: 0.4 });
-        io.observe(el);
-      } catch (_) {}
+        observer.observe(status, {childList:true, characterData:true, subtree:true});
+        setTimeout(() => observer.disconnect(), 2000);
+      });
+    });
+  }
+
+  function reveal() {
+    if (!window.AOS || disabled()) return;
+    const effects = ["fade-up", "zoom-in-up", "fade-right", "flip-up", "fade-left", "zoom-in"];
+    const selectors = [
+      "main h2", ".agent-card", ".installation > div", ".installation img", ".steps > div",
+      ".split > div", ".ledger-row", ".role-col", ".prompt", ".sample:not([id])", ".upgrade",
+      ".sheet", ".folio-rail", ".code-well", ".console", ".card", ".table-wrap", ".faq-item", ".stats-strip > div",
+      ".reference > section", "main blockquote", "main figure", ".band > img", ".split > img",
+      ".choices", ".snippet", "main article > pre", "main section > .lead", "main details", "footer"
+    ];
+    let index = 0;
+    all(selectors.join(", ")).forEach(el => {
+      if (el.hidden || el.hasAttribute("data-reveal") || el.closest(".hero, .hero-stage, [hidden], [data-aos], details:not([open]) > :not(summary)")) return;
+      const i = index++;
+      el.dataset.aos = el.matches("details, footer") ? "fade-up" : effects[i % effects.length];
+      el.dataset.aosDelay = String(50 * (i % 4));
+      el.dataset.aosDuration = el.matches("h2, details") ? "550" : "750";
+    });
+    window.AOS.init({ duration:750, easing:"ease-out-cubic", once:false, mirror:false, offset:24 });
+    document.addEventListener("toggle", () => window.AOS.refresh(), true);
+    document.addEventListener("focusin", (e) => e.target.closest("[data-aos]")?.classList.add("aos-animate"));
+    if (document.fonts) document.fonts.ready.then(() => window.AOS.refresh());
+  }
+
+  function accents() {
+    if (disabled() || !window.RoughNotation || !window.IntersectionObserver) return;
+    const highlights = all(".hero h1 strong, .hero-copy strong, .hero p strong, .flow strong, .wb-verdict span:first-child, .sample strong, .hero .tag, .hero .eyebrow");
+    highlights.slice(0, 3).forEach(el => {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting || disabled()) return;
+        observer.disconnect();
+        window.RoughNotation.annotate(el, {type:"underline",color:theme.accent,strokeWidth:2,padding:2,
+          iterations:2,animationDuration:850,multiline:true}).show();
+      }, {threshold:0.5});
+      observer.observe(el);
     });
   }
 
   function init() {
-    wireHero();
-    wireHoverCues();
-    wireInteractiveTransitions();
-    wireScrollReveals();
-    wireFocalUnderline();
+    if (preference.matches) return;
+    const lang = document.documentElement.lang.slice(0,2);
+    const labels = {es:["Pausar efectos","Activar efectos"],pt:["Pausar efeitos","Ativar efeitos"],en:["Pause effects","Enable effects"]};
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.id = "motion-switch";
+    const key = "repo-motion-off";
+    let off = false;
+    try { off = localStorage.getItem(key) === "yes"; } catch {}
+    let started = false;
+    function update() {
+      const paused = off || preference.matches;
+      root.toggleAttribute("data-motion-off", paused);
+      const label = (labels[lang] || labels.en)[Number(paused)];
+      toggle.setAttribute("aria-label",label);
+      toggle.title = label;
+      toggle.textContent = paused ? "▶" : "Ⅱ";
+      if (paused) {
+        window.confetti?.reset?.();
+      } else if (!started) {
+        started = true;
+        entrance();
+        reveal();
+        accents();
+      } else {
+        window.AOS?.refresh();
+      }
+    }
+    toggle.addEventListener("click", () => {
+      off = !off;
+      try { localStorage.setItem(key,off ? "yes" : "no"); } catch {}
+      update();
+    });
+    preference.addEventListener?.("change",update);
+    document.body.append(toggle);
+    interactive();
+    update();
   }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init,{once:true});
+  else init();
 })();
