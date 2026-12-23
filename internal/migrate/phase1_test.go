@@ -5,9 +5,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -245,32 +248,17 @@ func TestProbeHTTPV2BindingsExternalMultipartAndLargeHash(t *testing.T) {
 }
 
 func TestProbeHTTPV2PortEnvAndReadyPolling(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("uses POSIX sh + python3")
+	self, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
 	}
-	root := t.TempDir()
-	// Emulate a standard server (like Laravel Go ./app or FastAPI) that reads SERVER_PORT/PORT,
-	// prints noisy startup logs to stdout, and serves /up.
-	writeFile(t, root, "srv.py", []byte(`
-import os, sys
-from http.server import HTTPServer, BaseHTTPRequestHandler
-print("Starting noisy banner on stdout...", flush=True)
-class H(BaseHTTPRequestHandler):
-    def log_message(self, *args): pass
-    def do_GET(self):
-        if self.path == "/up":
-            self.send_response(200); self.end_headers(); self.wfile.write(b"up")
-        else:
-            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers(); self.wfile.write(b'{"hello":"laravel-go"}')
-HTTPServer(("127.0.0.1", int(os.environ["SERVER_PORT"])), H).serve_forever()
-`), 0o600)
 
 	spec := `{"requests":[{"method":"GET","path":"/api","response_headers":["Content-Type"]}]}`
 	var stdout, stderr bytes.Buffer
-	err := ProbeHTTPWithOptions(
+	err = ProbeHTTPWithOptions(
 		t.Context(),
-		[]string{"python3", root + "/srv.py"},
-		ProbeHTTPOptions{ReadyPath: "/up", ReadyTimeoutMS: 5000},
+		[]string{self, "-test.run=^TestProbeHTTPFixtureSubprocess$", "--", "go-anything-probe-http-fixture"},
+		ProbeHTTPOptions{ReadyPath: "/up", ReadyTimeoutMS: 10000},
 		strings.NewReader(spec),
 		&stdout,
 		&stderr,
@@ -285,4 +273,34 @@ HTTPServer(("127.0.0.1", int(os.environ["SERVER_PORT"])), H).serve_forever()
 	if len(res) != 1 || res[0].Status != 200 || string(res[0].Body) != `{"hello":"laravel-go"}` {
 		t.Fatalf("unexpected response: %+v", res)
 	}
+}
+
+func TestProbeHTTPFixtureSubprocess(t *testing.T) {
+	idx := slices.Index(os.Args, "--")
+	if idx < 0 || len(os.Args) != idx+2 || os.Args[idx+1] != "go-anything-probe-http-fixture" {
+		return
+	}
+	// Emulate a standard server (like Laravel Go ./app or FastAPI) that reads SERVER_PORT/PORT,
+	// prints noisy startup logs to stdout, and serves /up.
+	fmt.Println("Starting noisy banner on stdout...")
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /up", func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("up"))
+	})
+	mux.HandleFunc("GET /api", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"hello":"laravel-go"}`))
+	})
+	ln, err := net.Listen("tcp4", "127.0.0.1:"+os.Getenv("SERVER_PORT"))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	if err := http.Serve(ln, mux); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	os.Exit(0)
 }
